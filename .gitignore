@@ -1,0 +1,20 @@
+# 編譯產生的檔案
+*.exe
+*.out
+*.o
+*.obj
+*.class
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 編輯器與系統
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 本機測試用的輸入輸出
+*.tmp
