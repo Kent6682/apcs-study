@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProblemTable from '../../components/ProblemTable.tsx';
+import { problemRows, sortedProblems } from '../../lib/content.ts';
+import { PAST_EXAMS, PAST_PROBLEM_COUNT, examLabel, zerojudgeUrl } from '../../data/pastExams.ts';
+import { problemUrl } from '../../lib/url.ts';
+
+const rows = await problemRows();
+// ZeroJudge id -> this site's page, for problems that can be solved here.
+const onSite = new Map((await sortedProblems()).filter((p) => p.data.zerojudge).map((p) => [p.data.zerojudge!, problemUrl(p.id)]));
+const onSiteCount = PAST_EXAMS.flatMap((e) => e.problems).filter((p) => onSite.has(p.zj)).length;
+const newFormat = PAST_EXAMS.filter((e) => e.booklet);
+const oldFormat = PAST_EXAMS.filter((e) => !e.booklet);
+---
+
+<Base title="題庫" section="problems">
+  <div class="page-head">
+    <h1>題庫</h1>
+    <p>這裡的題目可以直接在網頁上寫程式、送出評分。分數會記在這個瀏覽器裡。</p>
+  </div>
+
+  <ProblemTable client:load problems={rows} />
+
+  <section class="section" id="past">
+    <div class="page-head" style="margin-bottom:0">
+      <h2>歷屆試題總表</h2>
+      <p>
+        APCS 官方不公布歷屆試題。下面是考生考完後憑記憶整理、放到 ZeroJudge 的版本，目前找得到 {PAST_PROBLEM_COUNT} 題，其中 {onSiteCount} 題已經可以在本站作答，其餘先連到
+        ZeroJudge，會分批改寫收錄。題意和實際考試相同，但文字和測資可能有出入。
+      </p>
+    </div>
+
+    <h3>新制（2025 年 10 月起）：每個題本 3 題</h3>
+    <div class="exam-grid">
+      {
+        newFormat.map((e) => (
+          <div class="exam">
+            <h3>
+              {examLabel(e.exam)}
+              <span class="tab">{e.booklet}</span>
+            </h3>
+            <ol>
+              {e.problems.map((p) => (
+                <li>
+                  <span class="n">{p.slot}</span>
+                  {onSite.has(p.zj) ? <a href={onSite.get(p.zj)}>{p.title}</a> : <span>{p.title}</span>}
+                  <a class="zj" href={zerojudgeUrl(p.zj)} rel="noopener">
+                    ZeroJudge {p.zj}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            {e.note && <p class="exam-note">{e.note}</p>}
+          </div>
+        ))
+      }
+    </div>
+    <p><small>新制每次考試各題本的題目不同，ZeroJudge 上目前只有上面這幾份。</small></p>
+
+    <h3>舊制（2016 年 3 月到 2025 年 6 月）：每次 4 題，題號越大越難</h3>
+    <div class="exam-grid">
+      {
+        oldFormat.map((e) => (
+          <div class="exam">
+            <h3>{examLabel(e.exam)}</h3>
+            <ol>
+              {e.problems.map((p) => (
+                <li>
+                  <span class="n">{p.slot}</span>
+                  {onSite.has(p.zj) ? <a href={onSite.get(p.zj)}>{p.title}</a> : <span>{p.title}</span>}
+                  <a class="zj" href={zerojudgeUrl(p.zj)} rel="noopener">
+                    ZeroJudge {p.zj}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            {e.note && <p class="exam-note">{e.note}</p>}
+          </div>
+        ))
+      }
+    </div>
+    <p>
+      <small>
+        粗略對照：舊制的第 1 題大約是現在初級到中級的程度，第 2 題是中級，第 3、4 題是中高級到高級。這是本站的估計，不是官方說法。題目清單整理自 ZeroJudge
+        的題目列表（2026 年 11 月 29 日）。
+      </small>
+    </p>
+  </section>
+</Base>

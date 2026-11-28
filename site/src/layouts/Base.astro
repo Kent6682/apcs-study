@@ -1,0 +1,86 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/url.ts';
+
+interface Props {
+  title: string;
+  description?: string;
+  section?: 'home' | 'lessons' | 'problems';
+}
+
+const { title, description = '準備 APCS 的 C++ 教學與歷屆試題，寫完直接在網頁上評分。', section } = Astro.props;
+const fullTitle = title === 'APCS C++ 練習本' ? title : `${title}｜APCS C++ 練習本`;
+const nav = [
+  { id: 'home', label: '學習路線', href: url('') },
+  { id: 'lessons', label: '教學', href: url('lessons/') },
+  { id: 'problems', label: '題庫', href: url('problems/') },
+];
+---
+
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <script is:inline>
+      // Set the theme before first paint so the page does not flash.
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem('apcs:theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href={url('')}>APCS <b>C++ 練習本</b></a>
+        <nav class="site-nav" aria-label="主選單">
+          {
+            nav.map((n) => (
+              <a href={n.href} aria-current={n.id === section ? 'page' : undefined}>
+                {n.label}
+              </a>
+            ))
+          }
+          <button type="button" class="theme-btn" id="theme-btn">切換深淺色</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <p>這是個人的學習網站，不是 APCS 官方網站。考試資訊以 <a href="https://apcs.csie.ntnu.edu.tw/">APCS 官方網站</a> 為準。</p>
+        <p>歷屆試題的題意是依考生回憶的版本用自己的話改寫，測資由本站自行製作，和實際考試不完全相同。</p>
+        <p>按下執行或送出時，你的程式碼會傳到 Compiler Explorer 或 Wandbox 這兩個公開的線上編譯服務執行。不要在程式裡放個人資料。</p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      document.getElementById('theme-btn').addEventListener('click', function () {
+        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('apcs:theme', next);
+        } catch (e) {}
+      });
+    </script>
+  </body>
+</html>

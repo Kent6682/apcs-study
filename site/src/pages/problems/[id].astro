@@ -1,0 +1,159 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import { Code } from 'astro:components';
+import Base from '../../layouts/Base.astro';
+import Workspace from '../../components/Workspace.tsx';
+import { levelById } from '../../lib/levels.ts';
+import { sourceLabel } from '../../lib/content.ts';
+import { lessonUrl, url } from '../../lib/url.ts';
+import { zerojudgeUrl } from '../../data/pastExams.ts';
+
+export async function getStaticPaths() {
+  return (await getCollection('problems')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const level = levelById(data.level);
+
+const solutions = import.meta.glob<string>('../../../judge-data/*/solution.cpp', { query: '?raw', import: 'default', eager: true });
+const solution = solutions[`../../../judge-data/${entry.id}/solution.cpp`];
+
+// Exercises have a reference solution but no written editorial.
+const editorial = (await getCollection('editorials')).find((e) => e.id === entry.id);
+const Editorial = editorial ? (await render(editorial)).Content : undefined;
+
+const relatedLessons = (await Promise.all(data.lessons.map((id) => getEntry('lessons', id)))).filter((l) => l !== undefined);
+const isPast = data.kind === 'past';
+---
+
+<Base title={data.title} section="problems">
+  <div class="problem">
+    <div>
+      <div class="page-head">
+        <p class="problem-meta">
+          <span class="tab">{level.booklet}</span>
+          <span>{sourceLabel(data)}</span>
+          <span>時間限制 {data.timeLimit} 秒</span>
+          <span>{data.topics.join('、')}</span>
+        </p>
+        <h1>{data.title}</h1>
+      </div>
+
+      <article class="prose">
+        <Content />
+
+        <h2>範例</h2>
+        <div class="samples">
+          {
+            data.samples.map((s, i) => (
+              <div class="sample">
+                <div>
+                  <small>範例輸入 {i + 1}</small>
+                  <pre>{s.input === '' ? '（沒有輸入）' : s.input}</pre>
+                </div>
+                <div>
+                  <small>範例輸出 {i + 1}</small>
+                  <pre>{s.output}</pre>
+                </div>
+                {s.note && <p class="sample-note">{s.note}</p>}
+              </div>
+            ))
+          }
+        </div>
+
+        <h2>配分</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">子題</th>
+                <th scope="col">條件</th>
+                <th scope="col" class="num">分數</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                data.subtasks.map((s, i) => (
+                  <tr>
+                    <td>{i + 1}</td>
+                    <td>{s.desc}</td>
+                    <td class="num">{s.points}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+
+        {
+          isPast && (
+            <p class="notice">
+              這一題是依考生回憶的題意，用自己的話改寫的，測資由本站自行製作。在這裡拿到 100 分之後，建議再到{' '}
+              <a href={zerojudgeUrl(data.zerojudge!)} rel="noopener">
+                ZeroJudge {data.zerojudge}
+              </a>{' '}
+              送出一次確認。這一題對應的題本等級是本站依主題判斷的，不是官方分類。
+            </p>
+          )
+        }
+
+        {
+          data.hints.length > 0 && (
+            <>
+              <h2>提示</h2>
+              <p>卡住的時候再打開，一次看一個。</p>
+              <div>
+                {data.hints.map((h, i) => (
+                  <details>
+                    <summary>提示 {i + 1}</summary>
+                    <p>{h}</p>
+                  </details>
+                ))}
+              </div>
+            </>
+          )
+        }
+
+        {
+          solution && (
+            <>
+              <h2>題解</h2>
+              <details>
+                <summary>看題解和參考程式（建議自己先試過再看）</summary>
+                {Editorial && <Editorial />}
+                <Code code={solution.trimEnd()} lang="cpp" themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} />
+              </details>
+            </>
+          )
+        }
+
+        {
+          relatedLessons.length > 0 && (
+            <>
+              <h2>相關教學</h2>
+              <ul>
+                {relatedLessons.map((l) => (
+                  <li>
+                    <a href={lessonUrl(l.id)}>{l.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </article>
+    </div>
+
+    <Workspace
+      client:load
+      id={entry.id}
+      samples={data.samples.map((s) => ({ input: s.input, output: s.output }))}
+      subtasks={data.subtasks}
+      timeLimit={data.timeLimit}
+      starter={data.starter}
+      testsUrl={url(`tests/${entry.id}.json`)}
+    />
+  </div>
+</Base>

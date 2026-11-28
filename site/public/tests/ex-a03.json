@@ -1,0 +1,1 @@
+{"subtasks":[{"points":100,"tests":[{"input":"100\n","output":"5\n"},{"input":"90\n","output":"5\n"},{"input":"89\n","output":"4\n"},{"input":"70\n","output":"4\n"},{"input":"69\n","output":"3\n"},{"input":"50\n","output":"3\n"},{"input":"49\n","output":"2\n"},{"input":"30\n","output":"2\n"},{"input":"29\n","output":"1\n"},{"input":"0\n","output":"1\n"}]}]}

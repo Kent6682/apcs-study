@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import PathPlanner from '../components/PathPlanner.tsx';
+import { planLessons, planProblems } from '../lib/content.ts';
+
+const lessons = await planLessons();
+const problems = await planProblems();
+---
+
+<Base title="APCS C++ 練習本" section="home">
+  <div class="hero">
+    <p class="eyebrow">APCS 程式實作 · C++17 · g++ 11.4</p>
+    <h1>從第一行 C++，<br />寫到<mark>你要的級分</mark></h1>
+    <p class="lead">
+      APCS 程式實作分成初級、中級、中高級、高級四個題本。選好你的起點和目標，下面會排出該讀的課和該練的題。程式直接在網頁上寫，按一下就評分。
+    </p>
+  </div>
+
+  <PathPlanner client:load lessons={lessons} problems={problems} />
+</Base>

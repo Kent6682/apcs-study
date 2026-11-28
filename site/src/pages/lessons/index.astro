@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LEVELS } from '../../lib/levels.ts';
+import { planLessons } from '../../lib/content.ts';
+
+const lessons = await planLessons();
+const ready = lessons.filter((l) => l.href).length;
+---
+
+<Base title="教學" section="lessons">
+  <div class="page-head">
+    <h1>教學</h1>
+    <p>
+      課程照 APCS 官方的四個題本分級，一個題本讀完再讀下一個。每一課都有可以直接執行的範例，課後有一題自動評分的練習。目前上線 {ready} 課，其餘會陸續補上。
+    </p>
+  </div>
+
+  {
+    LEVELS.map((level) => {
+      const ls = lessons.filter((l) => l.level === level.id);
+      return (
+        <section class="section">
+          <div>
+            <h2>
+              <span class="tab">{level.booklet}</span>
+              {level.focus}
+            </h2>
+            <p>
+              <small>
+                通過後是 {level.grade} 級分 · 官方檢測範圍：{level.topics.join('、')}
+              </small>
+            </p>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <tbody>
+                {ls.map((l, i) => (
+                  <tr>
+                    <td class="num" style="width:3rem">
+                      {i + 1}
+                    </td>
+                    <th scope="row">{l.href ? <a href={l.href}>{l.title}</a> : l.title}</th>
+                    <td class="num">
+                      <small>{l.href ? `約 ${l.minutes} 分鐘` : '尚未上線'}</small>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      );
+    })
+  }
+</Base>

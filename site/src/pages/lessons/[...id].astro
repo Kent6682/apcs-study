@@ -1,0 +1,43 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import LessonFooter from '../../components/LessonFooter.tsx';
+import { levelById } from '../../lib/levels.ts';
+import { planLessons } from '../../lib/content.ts';
+import { problemUrl } from '../../lib/url.ts';
+
+export async function getStaticPaths() {
+  return (await getCollection('lessons')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const level = levelById(entry.data.level);
+
+const plan = (await planLessons()).filter((l) => l.href);
+const here = plan.findIndex((l) => l.id === entry.id);
+const nextLesson = here >= 0 ? plan[here + 1] : undefined;
+const exerciseEntry = entry.data.exercise ? await getEntry('problems', entry.data.exercise) : undefined;
+---
+
+<Base title={entry.data.title} description={entry.data.summary} section="lessons">
+  <div class="page-head">
+    <p class="lesson-meta">
+      <span><span class="tab">{level.booklet}</span>第 {entry.data.order} 課</span>
+      <span>約 {entry.data.minutes} 分鐘</span>
+    </p>
+    <h1>{entry.data.title}</h1>
+    <p>{entry.data.summary}</p>
+  </div>
+
+  <article class="prose">
+    <Content />
+  </article>
+
+  <LessonFooter
+    client:load
+    lessonId={entry.id}
+    exercise={exerciseEntry ? { id: exerciseEntry.id, title: exerciseEntry.data.title, href: problemUrl(exerciseEntry.id) } : undefined}
+    next={nextLesson ? { title: nextLesson.title, href: nextLesson.href! } : undefined}
+  />
+</Base>

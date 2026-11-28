@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url.ts';
+---
+
+<Base title="找不到這一頁">
+  <div class="page-head">
+    <h1>找不到這一頁</h1>
+    <p>網址可能打錯了，或是這一頁還沒寫好。</p>
+    <p>
+      <a class="btn btn-primary" href={url('')}>回到學習路線</a>
+      <a class="btn" href={url('problems/')}>去題庫</a>
+    </p>
+  </div>
+</Base>

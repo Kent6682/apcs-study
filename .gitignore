@@ -18,3 +18,6 @@ Thumbs.db
 
 # 本機測試用的輸入輸出
 *.tmp
+
+# Claude Code 本機設定
+.claude/
