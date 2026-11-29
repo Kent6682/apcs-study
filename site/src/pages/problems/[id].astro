@@ -6,7 +6,7 @@ import Workspace from '../../components/Workspace.tsx';
 import { levelById } from '../../lib/levels.ts';
 import { sourceLabel } from '../../lib/content.ts';
 import { lessonUrl, url } from '../../lib/url.ts';
-import { zerojudgeUrl, NEW_FORMAT_FROM } from '../../data/pastExams.ts';
+import { externalLink, NEW_FORMAT_FROM } from '../../data/pastExams.ts';
 
 export async function getStaticPaths() {
   return (await getCollection('problems')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
@@ -28,6 +28,8 @@ const relatedLessons = (await Promise.all(data.lessons.map((id) => getEntry('les
 const isPast = data.kind === 'past';
 // Old papers had no booklets, so their level on this site is our own call.
 const levelIsOurs = isPast && (data.exam ?? '') < NEW_FORMAT_FROM;
+// The site the restated problem came from, where the same program can be submitted again.
+const origin = data.zerojudge || data.aacpoj ? externalLink({ slot: 0, title: data.title, zj: data.zerojudge, aa: data.aacpoj }) : undefined;
 ---
 
 <Base title={data.title} section="problems">
@@ -92,11 +94,19 @@ const levelIsOurs = isPast && (data.exam ?? '') < NEW_FORMAT_FROM;
         {
           isPast && (
             <p class="notice">
-              這一題是依考生回憶的題意，用自己的話改寫的，測資由本站自行製作。在這裡拿到 100 分之後，建議再到{' '}
-              <a href={zerojudgeUrl(data.zerojudge!)} rel="noopener">
-                ZeroJudge {data.zerojudge}
-              </a>{' '}
-              送出一次確認。{levelIsOurs && '這一題對應的題本等級是本站依主題判斷的，不是官方分類。'}
+              這一題是依考生回憶的題意，用自己的話改寫的，測資由本站自行製作。
+              {
+                origin && (
+                  <>
+                    在這裡拿到 100 分之後，建議再到{' '}
+                    <a href={origin.href} rel="noopener">
+                      {origin.label}
+                    </a>{' '}
+                    送出一次確認。
+                  </>
+                )
+              }
+              {levelIsOurs && '這一題對應的題本等級是本站依主題判斷的，不是官方分類。'}
             </p>
           )
         }

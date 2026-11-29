@@ -24,10 +24,12 @@ const problems = defineCollection({
     kind: z.enum(['past', 'exercise']),
     level,
     topics: z.array(z.string()),
-    /** Past problems only: exam month (YYYY-MM), position in the paper, ZeroJudge id. */
+    /** Past problems only: exam month (YYYY-MM), position in the paper, and where the original can be read. */
     exam: z.string().optional(),
     slot: z.number().optional(),
     zerojudge: z.string().optional(),
+    /** AA 競程 problem id, for problems that are not on ZeroJudge. */
+    aacpoj: z.string().optional(),
     timeLimit: z.number().default(1),
     subtasks: z.array(z.object({ points: z.number(), desc: z.string() })),
     samples: z.array(z.object({ input: z.string(), output: z.string(), note: z.string().optional() })),
