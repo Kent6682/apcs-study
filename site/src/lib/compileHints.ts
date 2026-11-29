@@ -14,7 +14,7 @@ const RULES: [RegExp, string][] = [
   [/invalid conversion from|cannot convert/, '型別對不上。例如把字串放進 int 變數，或把數字當成字串用。'],
   [/redeclaration of|conflicting declaration/, '同一個名字宣告了兩次。'],
   [/'main' must return 'int'/, 'main 的開頭要寫成 int main()。'],
-  [/undefined reference to .main/, '找不到 main 函式。每支程式都需要一個 int main() { ... }'],
+  [/undefined reference to .main|'::main' has not been declared/, '找不到 main 函式。每支程式都需要一個 int main() { ... }'],
   [/expected '\)' before/, '小括號沒有成對，少了右括號 )。'],
   [/lvalue required as left operand of assignment/, '等號左邊必須是變數。如果是想比較兩個值是否相等，要用 ==。'],
   [/No such file or directory/, '#include 的檔名打錯了。'],

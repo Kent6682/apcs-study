@@ -37,15 +37,53 @@ const DIGEST_SETUP =
   `REAL=dup(1);OUT=memfd_create("out",0);if(OUT<0){FILE*f=tmpfile();OUT=f?fileno(f):-1;}` +
   `if(OUT>=0)dup2(OUT,1);rlimit fs{64u<<20,64u<<20};setrlimit(RLIMIT_FSIZE,&fs);`;
 
+// The compile service gives a program an 8 MB stack and does not let it ask
+// for more. A recursion a few hundred thousand calls deep (a DFS along one long
+// path, say) needs more than that, although the same program runs fine on the
+// usual judges. So main() is run on a 128 MB block of our own: BIG_STACK is
+// placed before the learner's code, BIG_STACK_TAIL after it. (Not more: the
+// service stops a program somewhere between 128 and 256 MB of memory, and an
+// endless recursion should still end as a crash the learner can read about,
+// not as a silent kill.)
+//
+// The tail has to come last. It holds a static object, and static objects are
+// built in the order they appear, so by then the learner's own globals exist.
+// Its constructor moves the stack pointer to the new block, calls main() and
+// leaves through exit(), which flushes the output and runs the destructors as
+// a return from main() would. If the block cannot be had, or the machine is not
+// x86-64, the constructor does nothing and main() runs the ordinary way.
+//
+// The tail uses odd names and no "int" on purpose: it is compiled after the
+// learner's own #define lines (#define int long long is a common one).
+const BIG_STACK =
+  `static long (*__apcs_entry)();` +
+  `static void __apcs_tramp() noexcept{std::exit((int)__apcs_entry());}` +
+  `static void __apcs_run(){\n#if defined(__x86_64__)\n` +
+  `const unsigned long size=128ul<<20;` +
+  `void*block=mmap(nullptr,size,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);` +
+  `if(block==MAP_FAILED)return;` +
+  `char*top=(char*)block+size-64;void(*fn)()=__apcs_tramp;` +
+  `__asm__ volatile("movq %0,%%rsp\\n\\tcall *%1"::"r"(top),"r"(fn):"memory","cc");` +
+  `__builtin_unreachable();\n#endif\n}\n`;
+
+const BIG_STACK_TAIL =
+  `\n#line 1 "harness"\n` +
+  `namespace __apcs{` +
+  `template<class __R>static long __apcs_call(__R(*__apcs_p)()){return (long)__apcs_p();}` +
+  `template<class __R,class __A,class __B>static long __apcs_call(__R(*__apcs_p)(__A,__B)){return (long)__apcs_p(0,nullptr);}` +
+  `static long __apcs_main(){return __apcs_call(&::main);}` +
+  `struct __apcs_Late{__apcs_Late(){__apcs_entry=__apcs_main;__apcs_run();}}__apcs_late;}\n`;
+
 export function wrapSource(code: string, timeLimit: number, gen?: GenSpec, digest = false): string {
   const t = Math.max(1, Math.ceil(timeLimit));
   const limit = `rlimit r{${t},${t + 1}};setrlimit(RLIMIT_CPU,&r);`;
   if (!gen && !digest) {
     return (
-      `#include <sys/resource.h>\n` +
-      `namespace __apcs{struct Init{Init(){${limit}}}init;}\n` +
+      `#include <sys/resource.h>\n#include <sys/mman.h>\n#include <cstdlib>\n` +
+      `namespace __apcs{struct Init{Init(){${limit}}}init;\n${BIG_STACK}}\n` +
       `#line 1 "main.cpp"\n` +
-      code
+      code +
+      BIG_STACK_TAIL
     );
   }
   let setup = '';
@@ -59,14 +97,15 @@ export function wrapSource(code: string, timeLimit: number, gen?: GenSpec, diges
   }
   if (digest) setup += DIGEST_SETUP;
   return (
-    `#include <sys/resource.h>\n#include <sys/mman.h>\n#include <unistd.h>\n#include <cstdio>\n#include <string>\n` +
+    `#include <sys/resource.h>\n#include <sys/mman.h>\n#include <unistd.h>\n#include <cstdio>\n#include <cstdlib>\n#include <string>\n` +
     (digest ? `#include <iostream>\n` : '') +
     `namespace __apcs{\n` +
     (gen ? `${gen.code}\n` : '') +
     (digest ? DIGEST_CODE : '') +
-    `struct Init{Init(){${setup}${limit}}${digest ? '~Init(){finish();}' : ''}}init;}\n` +
+    `struct Init{Init(){${setup}${limit}}${digest ? '~Init(){finish();}' : ''}}init;\n${BIG_STACK}}\n` +
     `#line 1 "main.cpp"\n` +
-    code
+    code +
+    BIG_STACK_TAIL
   );
 }
 
