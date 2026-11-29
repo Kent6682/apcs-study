@@ -1,14 +1,19 @@
 import { getCollection } from 'astro:content';
 import { CURRICULUM } from './curriculum.ts';
 import { lessonUrl, problemUrl } from './url.ts';
-import { examLabel } from '../data/pastExams.ts';
+import { examLabel, NEW_FORMAT_FROM } from '../data/pastExams.ts';
+import { levelById } from './levels.ts';
+import type { LevelId } from './levels.ts';
 import type { PlanLesson, PlanProblem } from '../components/PathPlanner.tsx';
 import type { ProblemRow } from '../components/ProblemTable.tsx';
 
 /** Where a problem comes from, in words. */
-export function sourceLabel(data: { kind: string; exam?: string; slot?: number }): string {
+export function sourceLabel(data: { kind: string; level: LevelId; exam?: string; slot?: number }): string {
   if (data.kind === 'exercise') return '課後練習';
-  return data.exam ? `${examLabel(data.exam)}第 ${data.slot} 題` : '歷屆試題';
+  if (!data.exam) return '歷屆試題';
+  // In the new format the booklet is part of the source: the same month has several first problems.
+  const booklet = data.exam >= NEW_FORMAT_FROM ? `${levelById(data.level).booklet}` : '';
+  return `${examLabel(data.exam)}${booklet}第 ${data.slot} 題`;
 }
 
 /** The whole lesson plan: written lessons carry a link, planned ones do not. */
@@ -24,7 +29,12 @@ export async function planLessons(): Promise<PlanLesson[]> {
 
 export async function sortedProblems() {
   const all = await getCollection('problems');
-  const key = (p: (typeof all)[number]) => (p.data.kind === 'exercise' ? `0-${p.id}` : `1-${p.data.exam}-${p.data.slot}`);
+  // Old papers go in problem order; new-format months are grouped by booklet first.
+  const key = (p: (typeof all)[number]) => {
+    if (p.data.kind === 'exercise') return `0-${p.id}`;
+    const booklet = (p.data.exam ?? '') >= NEW_FORMAT_FROM ? p.data.level : '';
+    return `1-${p.data.exam}-${booklet}-${p.data.slot}`;
+  };
   return all.sort((a, b) => key(a).localeCompare(key(b)));
 }
 

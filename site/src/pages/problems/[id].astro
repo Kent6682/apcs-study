@@ -6,7 +6,7 @@ import Workspace from '../../components/Workspace.tsx';
 import { levelById } from '../../lib/levels.ts';
 import { sourceLabel } from '../../lib/content.ts';
 import { lessonUrl, url } from '../../lib/url.ts';
-import { zerojudgeUrl } from '../../data/pastExams.ts';
+import { zerojudgeUrl, NEW_FORMAT_FROM } from '../../data/pastExams.ts';
 
 export async function getStaticPaths() {
   return (await getCollection('problems')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
@@ -26,6 +26,8 @@ const Editorial = editorial ? (await render(editorial)).Content : undefined;
 
 const relatedLessons = (await Promise.all(data.lessons.map((id) => getEntry('lessons', id)))).filter((l) => l !== undefined);
 const isPast = data.kind === 'past';
+// Old papers had no booklets, so their level on this site is our own call.
+const levelIsOurs = isPast && (data.exam ?? '') < NEW_FORMAT_FROM;
 ---
 
 <Base title={data.title} section="problems">
@@ -94,7 +96,7 @@ const isPast = data.kind === 'past';
               <a href={zerojudgeUrl(data.zerojudge!)} rel="noopener">
                 ZeroJudge {data.zerojudge}
               </a>{' '}
-              送出一次確認。這一題對應的題本等級是本站依主題判斷的，不是官方分類。
+              送出一次確認。{levelIsOurs && '這一題對應的題本等級是本站依主題判斷的，不是官方分類。'}
             </p>
           )
         }
