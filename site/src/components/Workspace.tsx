@@ -269,6 +269,9 @@ function JudgeResults({ summary, file, subtasks }: { summary: JudgeSummary; file
               </div>
             </div>
           )}
+          {firstFail.verdict === 'WA' && failedTest.digest && (
+            <p>這筆測資的輸出很長，所以只比對摘要。第一行 #digest 後面的兩個數字是整份輸出的檢查碼和總字元數，下面只顯示輸出開頭的一小段。</p>
+          )}
           {firstFail.verdict === 'TLE' && <p>程式是對是錯還不知道，但它跑太久了。這通常代表做法的效率不夠，需要換一種更快的方法。</p>}
           {firstFail.verdict === 'RE' && firstFail.run.stderr.trim() !== '' && <pre className="out-pre">{clip(firstFail.run.stderr)}</pre>}
         </div>

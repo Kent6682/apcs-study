@@ -28,6 +28,8 @@ export interface RunRequest {
   gen?: GenSpec;
   /** CPU seconds before the program is killed. */
   timeLimit?: number;
+  /** Replace a long output by a hash plus its first part (see harness.ts). */
+  digest?: boolean;
 }
 
 export interface Backend {

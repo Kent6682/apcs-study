@@ -8,6 +8,8 @@ export interface TestCase {
   params?: number[];
   /** Shown to the learner instead of the raw input when it is generated. */
   label?: string;
+  /** The answer is long: `output` holds its digest, and the run must use digest mode. */
+  digest?: boolean;
   output: string;
 }
 
@@ -65,6 +67,7 @@ export async function judge(
         stdin: t.input,
         gen: t.params && file.genCode ? { code: file.genCode, params: t.params } : undefined,
         timeLimit: opts.timeLimit,
+        digest: t.digest === true,
       });
       if (run.verdict === 'CE') {
         compileError = run.compileOutput;

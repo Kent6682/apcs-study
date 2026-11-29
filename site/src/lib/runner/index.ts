@@ -24,7 +24,7 @@ export function markBackendDown(name: string, ms = COOL_MS): void {
 }
 
 export async function runCpp(req: RunRequest): Promise<RunResult> {
-  const source = wrapSource(req.code, req.timeLimit ?? 1, req.gen);
+  const source = wrapSource(req.code, req.timeLimit ?? 1, req.gen, req.digest === true);
   const stdin = req.gen ? '' : (req.stdin ?? '');
   const now = Date.now();
   const ready = backends.filter((b) => (coolingUntil.get(b.name) ?? 0) <= now);

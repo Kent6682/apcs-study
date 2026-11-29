@@ -68,7 +68,7 @@ async function build(id) {
     for (const [ti, t] of sub.tests.entries()) {
       const gen = t.params ? { code: genCode, params: t.params } : undefined;
       if (t.params && !genCode) throw new Error(`${id}: test uses params but there is no genFile`);
-      const r = await run({ code, stdin: t.input, gen, timeLimit });
+      const r = await run({ code, stdin: t.input, gen, timeLimit, digest: t.digest === true });
       if (r.verdict !== 'OK') {
         throw new Error(`${id}: reference solution got ${r.verdict} on subtask ${si + 1} test ${ti + 1}\n${r.compileOutput}\n${r.stderr}`);
       }
@@ -76,7 +76,9 @@ async function build(id) {
         throw new Error(`${id}: the answer to subtask ${si + 1} test ${ti + 1} is too long (${r.stdout.length} characters) and was cut off; make the test smaller`);
       }
       const output = normalizeOutput(r.stdout) + '\n';
-      tests.push(t.params ? { params: t.params, label: t.label, output } : { input: t.input, output });
+      const stored = t.params ? { params: t.params, label: t.label } : { input: t.input };
+      if (t.digest) stored.digest = true;
+      tests.push({ ...stored, output });
       console.log(`  subtask ${si + 1} test ${ti + 1}: ${JSON.stringify(output.trim()).slice(0, 60)} [${r.backend}]`);
     }
     subtasks.push({ points: sub.points, tests });
