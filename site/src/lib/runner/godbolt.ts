@@ -8,6 +8,10 @@ const URL = 'https://godbolt.org/api/compiler/g114/compile';
 const joinLines = (lines: unknown): string =>
   Array.isArray(lines) ? lines.map((l) => (l && typeof l.text === 'string' ? l.text : '')).join('\n') : '';
 
+// Compiler Explorer keeps about 32 KB of output and then appends this line.
+const TRUNCATION_MARK = '[Truncated]';
+const lastLine = (lines: unknown): string => (Array.isArray(lines) && lines.length > 0 ? String(lines[lines.length - 1]?.text ?? '') : '');
+
 export const godbolt: Backend = {
   name: 'Compiler Explorer',
   async run(source, stdin, signal): Promise<RunResult> {
@@ -53,6 +57,7 @@ export const godbolt: Backend = {
       compileOutput,
       exitCode: code,
       backend: this.name,
+      truncated: j.truncated === true || lastLine(j.stdout).trim() === TRUNCATION_MARK,
     };
   },
 };

@@ -70,7 +70,10 @@ export async function judge(
         compileError = run.compileOutput;
         break outer;
       }
-      const verdict: TestVerdict = run.verdict === 'OK' ? (sameOutput(run.stdout, t.output) ? 'AC' : 'WA') : run.verdict;
+      // Every expected output fits within the service's output limit, so a
+      // program whose output was cut short has printed too much.
+      const correct = !run.truncated && sameOutput(run.stdout, t.output);
+      const verdict: TestVerdict = run.verdict === 'OK' ? (correct ? 'AC' : 'WA') : run.verdict;
       outcomes.push({ subtask: s, index: i, verdict, run });
       opts.onProgress?.([...outcomes], total);
     }

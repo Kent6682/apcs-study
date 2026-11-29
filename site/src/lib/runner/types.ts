@@ -11,6 +11,8 @@ export interface RunResult {
   compileOutput: string;
   exitCode: number | null;
   backend: string;
+  /** The service cut the program's output short; stdout is incomplete. */
+  truncated?: boolean;
 }
 
 /** Input produced on the compile service itself, so huge tests need no upload. */

@@ -20,6 +20,10 @@ const dataDir = path.join(root, 'judge-data');
 const outDir = path.join(root, 'public', 'tests');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Compiler Explorer cuts output off at about 32 KB. A test whose answer is
+// longer than this cannot be judged, so it is rejected here.
+const MAX_OUTPUT = 32500;
+
 async function run(req) {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -67,6 +71,9 @@ async function build(id) {
       const r = await run({ code, stdin: t.input, gen, timeLimit });
       if (r.verdict !== 'OK') {
         throw new Error(`${id}: reference solution got ${r.verdict} on subtask ${si + 1} test ${ti + 1}\n${r.compileOutput}\n${r.stderr}`);
+      }
+      if (r.truncated || r.stdout.length > MAX_OUTPUT) {
+        throw new Error(`${id}: the answer to subtask ${si + 1} test ${ti + 1} is too long (${r.stdout.length} characters) and was cut off; make the test smaller`);
       }
       const output = normalizeOutput(r.stdout) + '\n';
       tests.push(t.params ? { params: t.params, label: t.label, output } : { input: t.input, output });
