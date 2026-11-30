@@ -1,0 +1,76 @@
+---
+title: 圖與最短路
+level: D
+order: 7
+summary: 用鄰接串列存圖；沒有長度的路用 BFS，有長度的路用 Dijkstra 加優先佇列求最短距離；用拓撲排序排出先後順序。
+minutes: 45
+exercise: ex-d07
+---
+
+import Playground from '../../../components/Playground.tsx';
+import ex1 from './code/07-graphs-1.cpp?raw';
+import ex2 from './code/07-graphs-2.cpp?raw';
+import ex3 from './code/07-graphs-3.cpp?raw';
+import ex4 from './code/07-graphs-4.cpp?raw';
+
+## 圖與鄰接串列
+
+**圖**由點和連接點的邊組成：城市和道路、人和朋友關係、課程和先修關係。邊可以是**雙向**的（道路），也可以是**單向**的（先修課）；可以沒有長度，也可以有長度（叫做**權重**）。
+
+最常用的存法是**鄰接串列**：`vector<vector<int>> adj(n + 1)`，`adj[u]` 是從 u 可以直接走到的點。雙向的邊兩邊都要記，單向的只記一邊。有長度的邊，存成 `pair<int, long long>`（點, 長度）。
+
+n 個點、m 條邊的圖，鄰接串列只佔 O(n + m) 的空間。點很多時，不要用 n × n 的二維陣列存。
+
+## 沒有長度：BFS
+
+每條邊都一樣長時，最短距離就是「最少經過幾條邊」，用 BFS，和迷宮一樣：
+
+<Playground client:visible stdin={"6 5\n1 2\n1 3\n2 4\n3 4\n4 5\n"} code={ex1} />
+
+6 號沒有連到任何點，距離是 −1。BFS 是 O(n + m)。
+
+## 有長度：Dijkstra
+
+邊有長度時，BFS 第一次走到的路線不一定最短。**Dijkstra** 的想法是：每次從「還沒確定的點」裡，挑出目前距離最小的那一個。它的距離不可能再被縮短了（其他路線都更長，邊的長度又不是負的），於是確定下來，再用它去更新鄰居。
+
+「挑出距離最小的」用**優先佇列**（`priority_queue`）來做，每次都能取出最小的：
+
+<Playground client:visible stdin={"5 6\n1 2 4\n1 3 1\n3 2 2\n2 4 5\n3 4 8\n4 5 3\n"} code={ex2} />
+
+1 到 2 直接走是 4，但經過 3 是 1 + 2 = 3，所以 2 的距離是 3。
+
+- `priority_queue` 預設是大的先出來，加上 `greater<>` 才是小的先出來。裡面放（距離, 點），會先比距離。
+- 同一個點可能被放進去好幾次（每次發現更短的距離就放一次）。取出來時如果 `d > dist[u]`，代表這是過時的紀錄，直接跳過。
+- 複雜度是 O((n + m) log m)，n、m 到 20 萬都沒問題。
+- **邊的長度不能是負的**，否則 Dijkstra 會算錯。
+
+## 拓撲排序：排出先後順序
+
+修課有先修規定：a 要在 b 之前修。能不能排出一個修課順序？這是**有向圖**上的**拓撲排序**：
+
+<Playground client:visible stdin={"6 6\n1 3\n2 3\n3 4\n2 5\n4 6\n5 6\n"} code={ex3} />
+
+- `indeg[u]` 是 u 還有幾門先修課沒修。等於 0 的現在就可以修，放進 queue。
+- 每修完一門 u，就把它後面的課的 `indeg` 減 1，減到 0 就放進 queue。
+- 如果最後排出來的課少於 n 門，代表有一圈課互相是對方的先修課，永遠排不出來。
+
+## 常見錯誤
+
+下面的程式在有長度的圖上用 BFS，算出 1 到 5 的距離是 12，但最短其實是 11。
+
+<Playground client:visible stdin={"5 6\n1 2 4\n1 3 1\n3 2 2\n2 4 5\n3 4 8\n4 5 3\n"} code={ex4} />
+
+BFS 從 1 直接走到 2，記下距離 4，之後就不再更新了；經過 3 走到 2 只要 3，卻被忽略了。**邊有長度就要用 Dijkstra**。
+
+- **有長度的圖用 BFS**。
+- **`priority_queue` 忘了 `greater<>`**，變成先取出距離最大的，結果錯而且很慢。
+- **沒有跳過過時的紀錄**，同一個點被處理很多次，可能超過時間。
+- **雙向和單向弄錯**：題目說「單行道」就只能記一邊。
+- **距離用 int**：路很長、很多條時會溢位。
+
+## 重點整理
+
+- 鄰接串列 `vector<vector<int>> adj(n + 1)`；有長度時存 `pair`。
+- 沒有長度：BFS，O(n + m)。
+- 有長度（不為負）：Dijkstra，優先佇列加 `greater<>`，跳過過時的紀錄。
+- 有向圖的先後順序：拓撲排序，從 `indeg` 是 0 的點開始。
