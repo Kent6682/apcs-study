@@ -21,6 +21,7 @@ function VarBox({ name, v, prev, focus, first }: { name: string; v: Val; prev: V
     return (
       <div className={'tv tv-list' + (!first && !pv ? ' is-new' : '')}>
         <span className="tv-name">{name}</span>
+        {v.length === 0 ? <span className="tv-val is-none">空的</span> : null}
         <span className="tv-arr">
           {v.map((x, i) => (
             <span key={i} className={'tv-cell' + (focus?.includes(i) ? ' is-focus' : '') + (!first && pv && pv[i] !== x ? ' is-new' : '')}>

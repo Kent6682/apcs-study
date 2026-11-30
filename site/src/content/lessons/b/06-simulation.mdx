@@ -11,6 +11,8 @@ import Playground from '../../../components/Playground.tsx';
 import ex1 from './code/06-simulation-1.cpp?raw';
 import ex2 from './code/06-simulation-2.cpp?raw';
 import ex3 from './code/06-simulation-3.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/b06.ts';
 
 ## 模擬題在考什麼
 
@@ -40,6 +42,8 @@ import ex3 from './code/06-simulation-3.cpp?raw';
 
 方向用 0 到 3 的數字表示，並且**照順時針排好**。這樣右轉是 `(d + 1) % 4`，左轉是 `(d + 3) % 4`，往前走就用上一課的方向陣列 `dr[d]`、`dc[d]`。
 
+<Figure fig={fig.turns} />
+
 ## 第二步：一種事件寫成一段程式
 
 每一個指令就是一個事件，在迴圈裡依照指令的種類，分別更新狀態：
@@ -66,6 +70,10 @@ import ex3 from './code/06-simulation-3.cpp?raw';
 | 11 | F | (1, 4) | E | 7 |
 | 12–13 | RR | (1, 4) | W | 7 |
 | 14–15 | FF | (1, 2)，都是掃過的格子 | W | 7 |
+
+下面把同一張表畫成圖，按「下一步」一個指令一個指令地走：
+
+<Figure fig={fig.robot} />
 
 要讓程式自己印出每一步的狀態，可以用 `cerr`。它印的東西會出現在「錯誤訊息」那一欄，不會混進答案：
 

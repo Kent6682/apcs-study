@@ -12,6 +12,8 @@ import ex1 from './code/05-vector-1.cpp?raw';
 import ex2 from './code/05-vector-2.cpp?raw';
 import ex3 from './code/05-vector-3.cpp?raw';
 import ex4 from './code/05-vector-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/b05.ts';
 
 ## vector：會長大的陣列
 
@@ -25,6 +27,8 @@ import ex4 from './code/05-vector-4.cpp?raw';
 - `for (int x : v)` 依序拿出 v 裡的每一個數，不用自己管索引。
 
 事先不知道會有幾個數時（例如「正數有幾個」要讀完才知道），vector 特別方便。
+
+<Figure fig={fig.pushBack} />
 
 ## 建立 vector 的幾種方法
 
@@ -76,6 +80,8 @@ vector 和陣列還有一個差別：vector 可以用 `=` 整個複製，也可�
 
 一般的陣列也能用，範圍寫成 `a` 到 `a + n`，例如 `reverse(a, a + n)`。
 
+<Figure fig={fig.range} />
+
 ## 常見錯誤
 
 下面的程式想存下 n 個數，結果長度變成兩倍，前面多了 n 個 0。
@@ -86,6 +92,8 @@ vector 和陣列還有一個差別：vector 可以用 `=` 整個複製，也可�
 
 - 先開好大小，再用 `cin >> v[i]` 存進去。
 - 從空的開始，用 `push_back` 一個一個接上去。
+
+<Figure fig={fig.doubled} />
 
 其他常見的錯誤：
 

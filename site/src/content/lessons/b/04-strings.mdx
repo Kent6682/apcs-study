@@ -14,6 +14,8 @@ import ex3 from './code/04-strings-3.cpp?raw';
 import ex4 from './code/04-strings-4.cpp?raw';
 import ex5 from './code/04-strings-5.cpp?raw';
 import ex6 from './code/04-strings-6.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/b04.ts';
 
 ## string：一串字元
 
@@ -56,6 +58,8 @@ import ex6 from './code/04-strings-6.cpp?raw';
 
 在 banana 裡，an 第一次出現在第 1 個位置。從第 2 個位置開始找，下一個 an 在第 3 個位置。要找出全部出現的位置，就像最後那段程式：每找到一個，就從它的下一個位置繼續找，直到找不到。
 
+<Figure fig={fig.find} />
+
 ## 比較與轉換
 
 字串可以用 `==`、`!=`、`<`、`>` 比較。`<` 是照**字典順序**：從第一個字元開始逐一比較 ASCII 編碼，第一個不同的字元決定大小。如果一個字串是另一個的開頭，比較短的比較小。
@@ -67,6 +71,8 @@ import ex6 from './code/04-strings-6.cpp?raw';
 - 大寫字母的編碼都比小寫小，所以 Zoo 排在 apple 前面。
 - **數字字串不能直接比大小**："10" 比 "9" 小，因為第一個字元 '1' 比 '9' 小。用 `stoi`（或 `stoll`）換成整數再比。反過來，`to_string(n)` 把整數換成字串。
 
+<Figure fig={fig.compare} />
+
 ## 常見錯誤
 
 下面的程式想讀進年齡和一整行的名字，結果名字是空的。
@@ -74,6 +80,8 @@ import ex6 from './code/04-strings-6.cpp?raw';
 <Playground client:visible stdin={"17\nWang Xiao Ming\n"} code={ex6} />
 
 `cin >> age` 讀走 17，換行還留著，`getline` 讀到的就是那個空的行。在 `getline` 前面加上 `cin.ignore();` 就好了。
+
+<Figure fig={fig.leftover} />
 
 - **`cin >>` 之後直接 `getline`**，讀到空行。
 - **`s.size() - 1` 遇到空字串**。`size()` 不帶正負號，0 − 1 會變成一個非常大的數，迴圈就亂掉了。寫成 `(int)s.size() - 1`。

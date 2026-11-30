@@ -13,6 +13,8 @@ import ex2 from './code/07-sort-2.cpp?raw';
 import ex3 from './code/07-sort-3.cpp?raw';
 import ex4 from './code/07-sort-4.cpp?raw';
 import ex5 from './code/07-sort-5.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/b07.ts';
 
 ## sort：一行排好
 
@@ -35,6 +37,8 @@ import ex5 from './code/07-sort-5.cpp?raw';
 - **相同的數會排在一起**。`unique` 把連在一起的重複移到後面，回傳「不重複的部分」的結尾，再用 `erase` 刪掉後面那段。它只處理連在一起的重複，所以一定要先排序。
 - 找「差距最小的兩個數」，排好之後只要比較相鄰的兩個。
 
+<Figure fig={fig.afterSort} />
+
 ## pair：把兩個值綁在一起排序
 
 `pair<int, int>` 把兩個值綁成一組，用 `.first` 和 `.second` 取出。pair 排序時**先比 first，一樣的話再比 second**。
@@ -42,6 +46,8 @@ import ex5 from './code/07-sort-5.cpp?raw';
 題目常要求「分數高的排前面，分數一樣時編號小的排前面」。把分數取負號放進 first，由小到大排序，就剛好是分數由高到低，同分時再照編號由小到大：
 
 <Playground client:visible stdin={"5\n1 80\n2 95\n3 80\n4 60\n5 95\n"} code={ex3} />
+
+<Figure fig={fig.pairs} />
 
 要綁三個以上的值，可以用 `tuple<int, int, int>`，排序規則一樣是從第一個開始逐一比較，用 `get<0>(t)` 取出第一個值。
 
@@ -60,6 +66,8 @@ import ex5 from './code/07-sort-5.cpp?raw';
 `sort` 排 n 個數大約要 n × log₂n 次比較。n 是 20 萬時大約四百萬次，一瞬間就完成。
 
 如果自己用兩層迴圈寫排序（例如每次找出最小的放到前面），要 n² 次，20 萬個數就是 400 億次，遠遠超過時間限制。除非題目特別要求，否則一律用 `sort`。
+
+<Figure fig={fig.speed} />
 
 ## 常見錯誤
 
