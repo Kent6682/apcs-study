@@ -1,0 +1,89 @@
+---
+title: 字串 string
+level: B
+order: 4
+summary: 用 string 存一整串文字：讀一個字或一整行、取出其中的字元、截取子字串、尋找、比較和接起來。
+minutes: 35
+exercise: ex-b04
+---
+
+import Playground from '../../../components/Playground.tsx';
+import ex1 from './code/04-strings-1.cpp?raw';
+import ex2 from './code/04-strings-2.cpp?raw';
+import ex3 from './code/04-strings-3.cpp?raw';
+import ex4 from './code/04-strings-4.cpp?raw';
+import ex5 from './code/04-strings-5.cpp?raw';
+import ex6 from './code/04-strings-6.cpp?raw';
+
+## string：一串字元
+
+`string` 可以存一整串文字，長度不用事先決定。使用前要 `#include <string>`。
+
+<Playground client:visible code={ex1} />
+
+- `s.size()` 是字元的個數。
+- `s[i]` 是第 i 個字元，和陣列一樣從 0 開始，最後一個是 `s[s.size() - 1]`。它的型態是 `char`，可以讀，也可以改。
+- `+` 和 `+=` 把字串接起來，也可以接上一個字元。
+- 走訪時寫 `i < (int)s.size()`。`size()` 回傳的是不帶正負號的整數，和 int 混著比較，在某些情況會出錯，先轉成 int 最安全。
+
+## 讀一個字，還是一整行
+
+| 寫法 | 讀到什麼 |
+| --- | --- |
+| `cin >> s` | 一個「字」：跳過前面的空白，讀到下一個空格或換行為止 |
+| `getline(cin, s)` | 一整行：包含中間的空格，讀到換行為止（換行本身不放進 s） |
+
+輸入是「先一個數字 n，接著 n 行文字」時，要注意 `cin >> n` 只讀走數字，換行還留在輸入裡。先用 `cin.ignore();` 丟掉它，`getline` 才會讀到下一行。
+
+<Playground client:visible stdin={"2\nhello world\napcs is fun\n"} code={ex2} />
+
+不知道有幾個字時，用 `while (cin >> w)`，它會一直讀到輸入結束：
+
+<Playground client:visible stdin={"the quick brown fox jumps over the lazy dog\n"} code={ex3} />
+
+最長的字有 quick、brown、jumps 三個，長度都是 5。程式只在「更長」的時候才換，所以留下的是最早出現的 quick。
+
+## 子字串與尋找
+
+| 寫法 | 意思 |
+| --- | --- |
+| `s.substr(i, len)` | 從第 i 個字元開始，取 len 個 |
+| `s.substr(i)` | 從第 i 個字元取到最後 |
+| `s.find(t)` | t 第一次出現的位置；找不到時是 `string::npos` |
+| `s.find(t, i)` | 從第 i 個字元開始往後找 |
+
+<Playground client:visible code={ex4} />
+
+在 banana 裡，an 第一次出現在第 1 個位置。從第 2 個位置開始找，下一個 an 在第 3 個位置。要找出全部出現的位置，就像最後那段程式：每找到一個，就從它的下一個位置繼續找，直到找不到。
+
+## 比較與轉換
+
+字串可以用 `==`、`!=`、`<`、`>` 比較。`<` 是照**字典順序**：從第一個字元開始逐一比較 ASCII 編碼，第一個不同的字元決定大小。如果一個字串是另一個的開頭，比較短的比較小。
+
+<Playground client:visible code={ex5} />
+
+- apple 和 apply 的前四個字元一樣，第五個 e 比 y 小，所以 apple 比較小。
+- app 是 apple 的開頭，比較短，所以比較小。
+- 大寫字母的編碼都比小寫小，所以 Zoo 排在 apple 前面。
+- **數字字串不能直接比大小**："10" 比 "9" 小，因為第一個字元 '1' 比 '9' 小。用 `stoi`（或 `stoll`）換成整數再比。反過來，`to_string(n)` 把整數換成字串。
+
+## 常見錯誤
+
+下面的程式想讀進年齡和一整行的名字，結果名字是空的。
+
+<Playground client:visible stdin={"17\nWang Xiao Ming\n"} code={ex6} />
+
+`cin >> age` 讀走 17，換行還留著，`getline` 讀到的就是那個空的行。在 `getline` 前面加上 `cin.ignore();` 就好了。
+
+- **`cin >>` 之後直接 `getline`**，讀到空行。
+- **`s.size() - 1` 遇到空字串**。`size()` 不帶正負號，0 − 1 會變成一個非常大的數，迴圈就亂掉了。寫成 `(int)s.size() - 1`。
+- **用 `s[i]` 時 i 超過範圍**。最後一個是 `s[s.size() - 1]`。
+- **兩個用雙引號寫的字串直接相加**，例如 `"abc" + "def"`，無法編譯。至少有一邊要是 string 變數。
+- **把數字當成字串比大小**。
+
+## 重點整理
+
+- `s.size()`、`s[i]`、`+`、`+=`，用法和陣列很像，但長度可以改變。
+- `cin >> s` 讀一個字，`getline(cin, s)` 讀一整行；兩種混用時記得 `cin.ignore()`。
+- `substr` 截取，`find` 尋找，找不到是 `string::npos`。
+- 字串照字典順序比較；數字要先用 `stoi` 換成整數再比。
