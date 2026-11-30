@@ -1,0 +1,83 @@
+---
+title: 排序 sort
+level: B
+order: 7
+summary: 用 sort 由小到大、由大到小排序，用 pair 和比較函式依好幾個條件排序，並用排序解決中位數、去除重複、排名這類問題。
+minutes: 35
+exercise: ex-b07
+---
+
+import Playground from '../../../components/Playground.tsx';
+import ex1 from './code/07-sort-1.cpp?raw';
+import ex2 from './code/07-sort-2.cpp?raw';
+import ex3 from './code/07-sort-3.cpp?raw';
+import ex4 from './code/07-sort-4.cpp?raw';
+import ex5 from './code/07-sort-5.cpp?raw';
+
+## sort：一行排好
+
+`#include <algorithm>` 之後，`sort(v.begin(), v.end())` 就會把 v 由小到大排好。陣列寫成 `sort(a, a + n)`。
+
+<Playground client:visible stdin={"6\n5 2 9 1 5 6\n"} code={ex1} />
+
+- 由大到小：加上第三個參數 `greater<int>()`，或是先由小到大排好再 `reverse`。
+- `for (int& x : v) cin >> x;` 裡的 `&` 讓 x 直接代表 v 裡的那一格，讀進來的數才會存進 v。少了 `&`，x 只是一份複製品。
+- 字串也能排序，順序就是上一課的字典順序。
+
+## 排好之後，很多問題變簡單
+
+<Playground client:visible stdin={"7\n8 3 8 1 9 3 3\n"} code={ex2} />
+
+排好之後是 1 3 3 3 8 8 9：
+
+- **最小、最大**在頭尾，`v[0]` 和 `v[n - 1]`。
+- **中位數**在正中間，n 是奇數時就是 `v[n / 2]`。第 k 小的數是 `v[k - 1]`。
+- **相同的數會排在一起**。`unique` 把連在一起的重複移到後面，回傳「不重複的部分」的結尾，再用 `erase` 刪掉後面那段。它只處理連在一起的重複，所以一定要先排序。
+- 找「差距最小的兩個數」，排好之後只要比較相鄰的兩個。
+
+## pair：把兩個值綁在一起排序
+
+`pair<int, int>` 把兩個值綁成一組，用 `.first` 和 `.second` 取出。pair 排序時**先比 first，一樣的話再比 second**。
+
+題目常要求「分數高的排前面，分數一樣時編號小的排前面」。把分數取負號放進 first，由小到大排序，就剛好是分數由高到低，同分時再照編號由小到大：
+
+<Playground client:visible stdin={"5\n1 80\n2 95\n3 80\n4 60\n5 95\n"} code={ex3} />
+
+要綁三個以上的值，可以用 `tuple<int, int, int>`，排序規則一樣是從第一個開始逐一比較，用 `get<0>(t)` 取出第一個值。
+
+## 比較函式：自訂排序規則
+
+規則比較複雜時，給 sort 第三個參數：一個**比較函式**，回傳「a 是不是應該排在 b 前面」。下面把單字依長度排序，一樣長的照字典順序：
+
+<Playground client:visible code={ex4} />
+
+`[](const string& a, const string& b) { ... }` 是直接寫在呼叫裡的函式（叫做 lambda）。寫法的重點是：**a 要排在 b 前面就回傳 true，否則回傳 false**。
+
+> 比較函式必須是「嚴格」的：兩個一樣的元素，要回傳 false。用 `<=` 或 `>=` 寫比較，可能讓程式當掉。
+
+## 排序有多快
+
+`sort` 排 n 個數大約要 n × log₂n 次比較。n 是 20 萬時大約四百萬次，一瞬間就完成。
+
+如果自己用兩層迴圈寫排序（例如每次找出最小的放到前面），要 n² 次，20 萬個數就是 400 億次，遠遠超過時間限制。除非題目特別要求，否則一律用 `sort`。
+
+## 常見錯誤
+
+下面的程式想把 5 個數全部排好，最後一個卻沒有排到。
+
+<Playground client:visible code={ex5} />
+
+範圍包含左端、不包含右端，整個陣列是 `a` 到 `a + n`，寫成 `a + n - 1` 就少了最後一個。
+
+- **範圍的右端寫錯**。
+- **比較函式用了 `<=`**，可能讓程式當掉。
+- **排完之後找不回原本的編號**。需要原本的編號時，把值和編號綁成 pair 一起排。
+- **`unique` 之前沒有先排序**。
+- **同分的順序**：`sort` 不保證一樣大的元素維持原本的順序。題目有規定同分怎麼排時，把那個條件寫進比較，或改用會維持原順序的 `stable_sort`。
+
+## 重點整理
+
+- `sort(v.begin(), v.end())` 由小到大；`greater<int>()` 由大到小；陣列寫成 `sort(a, a + n)`。
+- 排好後：頭尾是最小最大，中間是中位數，相同的數連在一起，`unique` 去除重複。
+- pair 先比 first 再比 second；取負號可以讓某個條件變成由大到小。
+- 比較函式回傳「a 要不要排在 b 前面」，一定要用嚴格的比較。
