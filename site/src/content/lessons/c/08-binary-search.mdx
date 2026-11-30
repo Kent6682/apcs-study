@@ -1,0 +1,105 @@
+---
+title: 二分搜
+level: C
+order: 8
+summary: 在排好序的資料裡每次砍掉一半：手寫二分搜、lower_bound 和 upper_bound，以及「對答案二分搜」。
+minutes: 40
+exercise: ex-c08
+---
+
+import Playground from '../../../components/Playground.tsx';
+import ex1 from './code/08-binary-search-1.cpp?raw';
+import ex2 from './code/08-binary-search-2.cpp?raw';
+import ex3 from './code/08-binary-search-3.cpp?raw';
+import ex4 from './code/08-binary-search-4.cpp?raw';
+
+## 每次砍掉一半
+
+猜一個 1 到 100 之間的數，每次猜完會告訴你「太大」或「太小」。最好的策略是每次猜正中間：猜 50，如果太大就只剩 1 到 49，再猜 25……每猜一次，範圍就少一半，最多 7 次一定猜到。
+
+這就是**二分搜**。範圍是 n 時，大約只要 log₂n 次：
+
+| 範圍 | 最多要猜幾次 |
+| --- | --- |
+| 100 | 7 |
+| 100 萬 | 20 |
+| 10 億 | 30 |
+| 10¹⁸ | 60 |
+
+二分搜的前提是**資料有順序**：猜完一次，就能確定答案在左半邊還是右半邊。
+
+## 找第一個符合條件的位置
+
+在由小到大排好的陣列裡，找「第一個大於等於 x 的位置」：
+
+<Playground client:visible stdin={"8\n1 3 3 5 8 9 12 15\n4\n5 3 10 20\n"} code={ex1} />
+
+這個寫法的想法是：答案一直保持在 lo 到 hi 之間。
+
+- `a[mid] >= x`：mid 符合條件，答案可能就是 mid，也可能在更左邊，所以 `hi = mid`。
+- 否則 mid 不符合，答案一定在它右邊，所以 `lo = mid + 1`。
+- lo 和 hi 相等時，範圍只剩一個位置，那就是答案。
+
+hi 一開始設成 n（陣列外面），代表「全部都不符合」。x 比每個數都大時，答案就是 n。
+
+**任何「前面都不符合、從某個位置開始全部符合」的問題，都可以套這個寫法**，只要把 `a[mid] >= x` 換成要檢查的條件。
+
+## lower_bound 和 upper_bound
+
+C++ 已經寫好了兩個二分搜：
+
+| 函式 | 回傳 |
+| --- | --- |
+| `lower_bound(a.begin(), a.end(), x)` | 第一個 **≥ x** 的位置 |
+| `upper_bound(a.begin(), a.end(), x)` | 第一個 **> x** 的位置 |
+
+減掉 `a.begin()` 就是索引。陣列寫成 `lower_bound(a, a + n, x) - a`。
+
+<Playground client:visible code={ex2} />
+
+- x 出現幾次：`upper_bound` 減 `lower_bound`。
+- 介於 l 和 r 之間（含兩端）的有幾個：`upper_bound(r)` 減 `lower_bound(l)`。
+
+排序一次花 n log n，之後每次查詢只要 log n。查詢很多次時，這比每次從頭找一遍快得多。
+
+## 對答案二分搜
+
+有一種問題，直接求答案很難，但「**給一個答案，檢查它行不行**」很簡單。如果再加上「這個答案行，那更大的也一定行」，就可以對答案二分搜。
+
+例如：n 件貨物照順序裝上最多 k 台卡車，每台車裝連續的幾件，卡車的容量至少要多少？
+
+- 給一個容量 cap，從第一件開始一件一件裝，裝不下就換下一台，就能算出要幾台車。
+- 容量 cap 夠用，比 cap 大的容量當然也夠用。
+
+所以答案就是「第一個夠用的容量」，和上面找第一個符合的位置是同一件事：
+
+<Playground client:visible stdin={"7 3\n4 8 2 7 5 3 6\n"} code={ex3} />
+
+範圍從「最重的那一件」到「全部的總重」。每次檢查要走過 n 件貨物，一共檢查大約 log₂(總重) 次。
+
+## 常見錯誤
+
+下面的程式想找最後一個小於等於 x 的位置，結果停不下來。
+
+<Playground client:visible stdin={"4\n1 3 5 7\n6\n"} code={ex4} />
+
+當 lo 和 hi 只差 1 時，`mid = (lo + hi) / 2` 會等於 lo。如果這時 `a[mid] <= x`，又執行 `lo = mid`，範圍完全沒有縮小，就永遠停不下來。
+
+找「最後一個符合的」時，mid 要往上取：`mid = (lo + hi + 1) / 2`。記住這個配對：
+
+| 要找的 | mid | 符合時 | 不符合時 |
+| --- | --- | --- | --- |
+| 第一個符合的 | `(lo + hi) / 2` | `hi = mid` | `lo = mid + 1` |
+| 最後一個符合的 | `(lo + hi + 1) / 2` | `lo = mid` | `hi = mid - 1` |
+
+- **mid 的取法和更新方式不一致**，造成無窮迴圈或跳過答案。
+- **資料沒有先排序**。
+- **lo + hi 溢位**：範圍很大時，lo、hi、mid 都要用 long long。
+- **檢查的條件沒有單調性**：答案行、更大的卻不一定行時，不能二分搜。
+
+## 重點整理
+
+- 二分搜每次砍掉一半，範圍 n 只要大約 log₂n 次。前提是資料或答案有順序。
+- 「第一個符合的」：`hi = mid` 或 `lo = mid + 1`；「最後一個符合的」：mid 往上取，`lo = mid` 或 `hi = mid - 1`。
+- `lower_bound` 找第一個 ≥ x，`upper_bound` 找第一個 > x。
+- 對答案二分搜：寫一個「這個答案行不行」的檢查函式，再找第一個（或最後一個）行的答案。
