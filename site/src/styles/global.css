@@ -145,6 +145,16 @@ kbd {
   font-size: 0.9em;
 }
 
+/* Code shows exactly the characters typed: JetBrains Mono would otherwise draw
+   != as ≠ and merge == into one long bar, which matters when reading = vs ==. */
+code,
+pre,
+kbd,
+.cm-editor {
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+}
+
 small {
   font-size: 0.82rem;
   color: var(--ink-2);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import ReadingCard, { LETTERS } from './ReadingCard.tsx';
+import ReadingCard, { LETTERS, useQuestions } from './ReadingCard.tsx';
 import type { ClientQuestion } from './ReadingCard.tsx';
 import { GRADE_MEANING, readingGrade } from '../lib/levels.ts';
 import { recordExam, recordReading } from '../lib/progress.ts';
@@ -8,11 +8,14 @@ import { recordExam, recordReading } from '../lib/progress.ts';
 // real test. The answers are kept in localStorage while the exam runs.
 
 interface Props {
-  questions: ClientQuestion[];
+  /** The shared question bank (reading-data.json). */
+  dataUrl: string;
   typeNames: Record<string, string>;
   progressHref: string;
   practiceHref: string;
 }
+
+type ExamProps = Omit<Props, 'dataUrl'> & { questions: ClientQuestion[] };
 
 interface ExamState {
   v: 1;
@@ -73,7 +76,14 @@ function clock(ms: number): string {
   return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
-export default function ReadingExam({ questions, typeNames, progressHref, practiceHref }: Props) {
+export default function ReadingExam({ dataUrl, ...rest }: Props) {
+  const { questions, failed } = useQuestions(dataUrl);
+  if (failed) return <p className="notice">讀不到題目，請檢查網路後重新整理。</p>;
+  if (!questions) return <p className="ws-busy">載入中…</p>;
+  return <Exam questions={questions} {...rest} />;
+}
+
+function Exam({ questions, typeNames, progressHref, practiceHref }: ExamProps) {
   const [exam, setExam] = useState<ExamState | null>(null);
   const [ready, setReady] = useState(false);
   const [now, setNow] = useState(Date.now());

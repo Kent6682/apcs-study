@@ -1,25 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ReadingPractice from '../../components/ReadingPractice.tsx';
-import type { ClientQuestion } from '../../components/ReadingCard.tsx';
-import { READING, READING_TOPICS, READING_TYPES } from '../../data/reading.ts';
-import { highlight } from '../../lib/highlight.ts';
+import { READING_TOPICS, READING_TYPES } from '../../data/reading.ts';
 import { url } from '../../lib/url.ts';
-
-const questions: ClientQuestion[] = await Promise.all(
-  READING.map(async (q) => ({
-    id: q.id,
-    type: q.type,
-    topic: q.topic,
-    prompt: q.prompt,
-    codeHtml: q.code ? await highlight(q.code) : undefined,
-    figure: q.figure,
-    options: q.options,
-    codeOptions: q.codeOptions,
-    answer: q.answer,
-    explain: q.explain,
-  })),
-);
 ---
 
 <Base title="程式識讀" description="APCS 程式識讀練習：五種題型的單選題，每題附詳解，還有 30 題 90 分鐘的模擬考。" section="reading">
@@ -45,7 +28,7 @@ const questions: ClientQuestion[] = await Promise.all(
     </div>
   </div>
 
-  <ReadingPractice client:only="react" questions={questions} typeNames={READING_TYPES} topics={[...READING_TOPICS]} />
+  <ReadingPractice client:only="react" dataUrl={url('reading-data.json')} typeNames={READING_TYPES} topics={[...READING_TOPICS]} />
 
   <p class="report-note reading-foot">
     題目和詳解都是本站自己出的。答案可以用程式驗證的題目（大部分都可以），都實際編譯執行確認過；其餘的是觀念題。

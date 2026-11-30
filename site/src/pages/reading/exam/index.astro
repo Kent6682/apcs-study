@@ -1,25 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import ReadingExam from '../../../components/ReadingExam.tsx';
-import type { ClientQuestion } from '../../../components/ReadingCard.tsx';
-import { READING, READING_TYPES } from '../../../data/reading.ts';
-import { highlight } from '../../../lib/highlight.ts';
+import { READING_TYPES } from '../../../data/reading.ts';
 import { url } from '../../../lib/url.ts';
-
-const questions: ClientQuestion[] = await Promise.all(
-  READING.map(async (q) => ({
-    id: q.id,
-    type: q.type,
-    topic: q.topic,
-    prompt: q.prompt,
-    codeHtml: q.code ? await highlight(q.code) : undefined,
-    figure: q.figure,
-    options: q.options,
-    codeOptions: q.codeOptions,
-    answer: q.answer,
-    explain: q.explain,
-  })),
-);
 ---
 
 <Base title="程式識讀模擬考" description="APCS 程式識讀模擬考：30 題單選、90 分鐘，交卷後換算級分並附詳解。" section="reading">
@@ -28,5 +11,5 @@ const questions: ClientQuestion[] = await Promise.all(
     <p>和正式考試一樣是 30 題單選、90 分鐘。題目用 C 寫，交卷後依官方的對照表換算級分。</p>
   </div>
 
-  <ReadingExam client:only="react" questions={questions} typeNames={READING_TYPES} progressHref={url('progress/')} practiceHref={url('reading/')} />
+  <ReadingExam client:only="react" dataUrl={url('reading-data.json')} typeNames={READING_TYPES} progressHref={url('progress/')} practiceHref={url('reading/')} />
 </Base>

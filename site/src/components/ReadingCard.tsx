@@ -2,6 +2,8 @@
 // revealed) the answer and the explanation. Used by the practice page and the
 // mock exam.
 
+import { useEffect, useState } from 'react';
+
 export interface ClientQuestion {
   id: string;
   type: string;
@@ -17,6 +19,19 @@ export interface ClientQuestion {
 }
 
 export const LETTERS = ['A', 'B', 'C', 'D'];
+
+/** The question bank, fetched from the one JSON file both reading pages share. */
+export function useQuestions(dataUrl: string): { questions: ClientQuestion[] | null; failed: boolean } {
+  const [questions, setQuestions] = useState<ClientQuestion[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    fetch(dataUrl)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(setQuestions)
+      .catch(() => setFailed(true));
+  }, [dataUrl]);
+  return { questions, failed };
+}
 
 /** Plain text in which `backticks` mark code. */
 export function Inline({ text }: { text: string }) {

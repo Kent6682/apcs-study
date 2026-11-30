@@ -1,17 +1,25 @@
 import { useEffect, useState } from 'react';
-import ReadingCard from './ReadingCard.tsx';
+import ReadingCard, { useQuestions } from './ReadingCard.tsx';
 import type { ClientQuestion } from './ReadingCard.tsx';
 import { recordReading, useProgress } from '../lib/progress.ts';
 
 interface Props {
-  questions: ClientQuestion[];
+  /** The shared question bank (reading-data.json). */
+  dataUrl: string;
   typeNames: Record<string, string>;
   topics: string[];
 }
 
 type Which = 'all' | 'todo';
 
-export default function ReadingPractice({ questions, typeNames, topics }: Props) {
+export default function ReadingPractice({ dataUrl, typeNames, topics }: Props) {
+  const { questions, failed } = useQuestions(dataUrl);
+  if (failed) return <p className="notice">讀不到題目，請檢查網路後重新整理。</p>;
+  if (!questions) return <p className="ws-busy">載入中…</p>;
+  return <Practice questions={questions} typeNames={typeNames} topics={topics} />;
+}
+
+function Practice({ questions, typeNames, topics }: { questions: ClientQuestion[]; typeNames: Record<string, string>; topics: string[] }) {
   const progress = useProgress();
   const reading = progress.reading ?? {};
   const [type, setType] = useState<string>('all');
