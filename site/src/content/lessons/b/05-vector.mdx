@@ -1,0 +1,101 @@
+---
+title: vector 與常用函式
+level: B
+order: 5
+summary: 用 vector 存長度會變的資料，認識 push_back、二維 vector，以及 max、min、swap、reverse、count、find 等常用函式。
+minutes: 30
+exercise: ex-b05
+---
+
+import Playground from '../../../components/Playground.tsx';
+import ex1 from './code/05-vector-1.cpp?raw';
+import ex2 from './code/05-vector-2.cpp?raw';
+import ex3 from './code/05-vector-3.cpp?raw';
+import ex4 from './code/05-vector-4.cpp?raw';
+
+## vector：會長大的陣列
+
+陣列的大小在宣告時就固定了。`vector` 用起來很像陣列，但可以隨時在最後面加東西，長度跟著變大。使用前要 `#include <vector>`。
+
+<Playground client:visible stdin={"6\n5 -2 8 0 -7 3\n"} code={ex1} />
+
+- `vector<int> v;` 宣告一個空的、裝 int 的 vector。
+- `v.push_back(x);` 把 x 接在最後面。
+- `v.size()` 是目前的長度，`v[i]` 是第 i 個，一樣從 0 開始。
+- `for (int x : v)` 依序拿出 v 裡的每一個數，不用自己管索引。
+
+事先不知道會有幾個數時（例如「正數有幾個」要讀完才知道），vector 特別方便。
+
+## 建立 vector 的幾種方法
+
+| 寫法 | 結果 |
+| --- | --- |
+| `vector<int> v;` | 空的 |
+| `vector<int> v(n);` | n 個 0 |
+| `vector<int> v(n, 7);` | n 個 7 |
+| `vector<int> v = {3, 1, 4};` | 這三個數 |
+| `vector<vector<int>> g(R, vector<int>(C, 0));` | R 列 C 行、全部是 0 的表格 |
+
+| 操作 | 意思 |
+| --- | --- |
+| `v.push_back(x)` | 接在最後面 |
+| `v.pop_back()` | 刪掉最後一個 |
+| `v.back()` | 最後一個 |
+| `v.empty()` | 是不是空的 |
+| `v.clear()` | 全部清空 |
+
+vector 和陣列還有一個差別：vector 可以用 `=` 整個複製，也可以用 `==` 比較兩個 vector 是否完全相同。
+
+## 每一列長度不同的表格
+
+把 n 個人分到 g 組，每一組的人數都不一樣。用二維陣列，每一列都要開到最大；用 vector 的 vector，每一列可以各自長大：
+
+<Playground client:visible stdin={"3 6\n2 1 2 3 1 2\n"} code={ex2} />
+
+`member[k]` 本身就是一個 vector，可以 `push_back`，也可以用 `for (int x : member[k])` 走訪。高級的「圖」就是用這種方式存每個點連到哪些點。
+
+## 常用函式
+
+`#include <algorithm>` 之後，有一組現成的函式可以用：
+
+<Playground client:visible code={ex3} />
+
+| 函式 | 意思 |
+| --- | --- |
+| `max(a, b)`、`min(a, b)` | 兩個數中比較大、比較小的 |
+| `swap(a, b)` | 交換兩個變數的值 |
+| `*max_element(v.begin(), v.end())` | 最大的元素，`min_element` 是最小的 |
+| `count(v.begin(), v.end(), x)` | x 出現幾次 |
+| `find(v.begin(), v.end(), x)` | 第一個 x 的位置，減掉 `v.begin()` 就是索引；找不到時等於 `v.end()` |
+| `reverse(v.begin(), v.end())` | 整個倒過來 |
+
+這些函式用兩個位置表示一個**範圍**：`v.begin()` 是第一個元素，`v.end()` 是**最後一個的下一個**。範圍包含左端、不包含右端，所以：
+
+- 整個 vector 是 `v.begin()` 到 `v.end()`。
+- 第 l 到第 r 個（索引從 0 開始）是 `v.begin() + l` 到 `v.begin() + r + 1`。例子裡的 `reverse(v.begin() + 1, v.begin() + 4)` 倒過來的是 `v[1]`、`v[2]`、`v[3]`。
+
+一般的陣列也能用，範圍寫成 `a` 到 `a + n`，例如 `reverse(a, a + n)`。
+
+## 常見錯誤
+
+下面的程式想存下 n 個數，結果長度變成兩倍，前面多了 n 個 0。
+
+<Playground client:visible stdin={"3\n7 8 9\n"} code={ex4} />
+
+`vector<int> v(n);` 已經放了 n 個 0，`push_back` 又在後面接了 n 個。兩種寫法選一種就好：
+
+- 先開好大小，再用 `cin >> v[i]` 存進去。
+- 從空的開始，用 `push_back` 一個一個接上去。
+
+其他常見的錯誤：
+
+- **對空的 vector 用 `v[0]`**。vector 不會自動變大，超出範圍和陣列一樣危險，程式可能直接當掉。
+- **範圍的右端多算或少算一個**。記住右端是「不包含」的。
+- **二維 vector 沒有開好每一列**。`vector<vector<int>> g(R);` 只有 R 個空的列，`g[r][c]` 會超出範圍。
+
+## 重點整理
+
+- `vector<int> v;`、`v.push_back(x)`、`v.size()`、`v[i]`、`for (int x : v)`。
+- `vector<int> v(n)` 開好 n 格，不要再 `push_back`。
+- `vector<vector<int>>` 可以存每一列長度不同的表格。
+- `max`、`min`、`swap`、`max_element`、`count`、`find`、`reverse`；範圍包含左端、不包含右端。
