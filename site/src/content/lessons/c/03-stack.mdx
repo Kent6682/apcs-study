@@ -13,6 +13,8 @@ import ex2 from './code/03-stack-2.cpp?raw';
 import ex3 from './code/03-stack-3.cpp?raw';
 import ex4 from './code/03-stack-4.cpp?raw';
 import ex5 from './code/03-stack-5.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/c03.ts';
 
 ## 後進先出
 
@@ -39,6 +41,8 @@ import ex5 from './code/03-stack-5.cpp?raw';
 - 遇到右括號，stack 必須不是空的，而且最上面的左括號種類要對。
 - 全部讀完後，stack 必須是空的，不能有左括號沒被配到。
 
+<Figure fig={fig.brackets} />
+
 `條件 ? A : B` 是一種簡短的寫法：條件成立時是 A，否則是 B。
 
 ## 後序運算式
@@ -51,6 +55,8 @@ import ex5 from './code/03-stack-5.cpp?raw';
 <Playground client:visible stdin={"5 1 2 + 4 * + 3 -\n"} code={ex3} />
 
 這一串是 5 + (1 + 2) × 4 − 3 = 14。注意先拿出來的是**右邊**的數，減法和除法的順序不能反。
+
+<Figure fig={fig.postfix} />
 
 ## 單調堆疊：右邊第一個更大的數
 
@@ -65,6 +71,8 @@ import ex5 from './code/03-stack-5.cpp?raw';
 - 最後把 i 放進去，留給左邊的數使用。
 
 stack 裡的數從上到下一定是越來越大，所以叫做**單調堆疊**。每個位置最多被放進去一次、拿出來一次，全部只要大約 2n 個步驟。
+
+<Figure fig={fig.mono} />
 
 ## 常見錯誤
 

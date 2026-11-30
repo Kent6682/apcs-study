@@ -11,6 +11,8 @@ import Playground from '../../../components/Playground.tsx';
 import ex1 from './code/04-queue-bfs-1.cpp?raw';
 import ex2 from './code/04-queue-bfs-2.cpp?raw';
 import ex3 from './code/04-queue-bfs-3.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/c04.ts';
 
 ## 先進先出
 
@@ -28,6 +30,8 @@ import ex3 from './code/04-queue-bfs-3.cpp?raw';
 下面模擬一個紙牌遊戲：1 到 n 號牌疊成一疊，每次把最上面的牌丟掉，再把下一張移到最下面，直到只剩一張。
 
 <Playground client:visible stdin={"7\n"} code={ex1} />
+
+<Figure fig={fig.cards} />
 
 ## BFS：一層一層往外擴散
 
@@ -50,6 +54,8 @@ import ex3 from './code/04-queue-bfs-3.cpp?raw';
 - 起點的 dist 設成 0，放進 queue。
 - 每次從 queue 取出一格，看它的上下左右：在地圖裡、不是牆壁、還沒走到過，就設定 `dist = 這格的 dist + 1`，放進 queue。
 - queue 空了就結束。G 的 dist 還是 −1，代表走不到。
+
+<Figure fig={fig.bfs} />
 
 `auto [r, c] = q.front();` 一次把 pair 的兩個值分別取出來放進 r 和 c。
 

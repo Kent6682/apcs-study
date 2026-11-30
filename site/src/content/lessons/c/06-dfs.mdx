@@ -12,6 +12,8 @@ import ex1 from './code/06-dfs-1.cpp?raw';
 import ex2 from './code/06-dfs-2.cpp?raw';
 import ex3 from './code/06-dfs-3.cpp?raw';
 import ex4 from './code/06-dfs-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/c06.ts';
 
 ## 一路走到底，再回頭
 
@@ -31,6 +33,8 @@ import ex4 from './code/06-dfs-4.cpp?raw';
 
 這種「從一格開始，把連在一起的全部找出來」的做法叫做 **flood fill**，填色軟體的油漆桶就是這樣做的。
 
+<Figure fig={fig.islands} />
+
 ## 在圖上走：能不能到達
 
 DFS 不只能用在地圖上。一群點用路連起來，叫做**圖**。用 `vector<int> adj[100]` 記錄每個點可以直接走到哪些點：
@@ -39,6 +43,8 @@ DFS 不只能用在地圖上。一群點用路連起來，叫做**圖**。用 `v
 
 從 1 號出發做 DFS，走得到的點都會被標記。5、6、7 三個點和 1 號沒有相連，所以走不到。高級會再詳細介紹圖。
 
+<Figure fig={fig.reach} />
+
 ## 列出所有路徑：回溯
 
 如果要的不是「走不走得到」，而是「有幾條不同的路」，走過的格子在回頭時就要**還原**，讓別條路還能經過它。這和遞迴那一課的「選擇、往下、還原」是一樣的：
@@ -46,6 +52,8 @@ DFS 不只能用在地圖上。一群點用路連起來，叫做**圖**。用 `v
 <Playground client:visible stdin={"3 3\n"} code={ex3} />
 
 3 × 3 的格子從左上走到右下、每格最多經過一次，共有 12 條路。路的數量長得非常快：4 × 4 有 184 條，5 × 5 有 8512 條，再大一點就算不完了。所以這種寫法只能用在很小的範圍。
+
+<Figure fig={fig.paths} />
 
 ## DFS 和 BFS 怎麼選
 

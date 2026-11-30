@@ -209,6 +209,13 @@ export interface CallTreeOpts<A> {
   shows?: (a: A, v: number) => string;
   callNote?: (a: A) => string;
   returnNote?: (a: A, v: number, got: number[]) => string;
+  /**
+   * Asked when a call starts: true means the answer is remembered (memoization).
+   * Such a call makes no calls and takes one step; `result(a, [])` must return the
+   * remembered value.
+   */
+  hit?: (a: A) => boolean;
+  hitNote?: (a: A, v: number) => string;
   /** Added to the note of the last step. */
   end?: string;
 }
@@ -216,12 +223,19 @@ export interface CallTreeOpts<A> {
 /** The call tree of a recursive function, one frame per call and per return. */
 export function callTree<A>(caption: string, o: CallTreeOpts<A>): TreeFig {
   const nodes: TreeNode[] = [];
-  const events: { id: string; ret?: number; note: string }[] = [];
+  const events: { id: string; ret?: number; hit?: boolean; note: string }[] = [];
+  const argOf = new Map<string, A>();
   const shows = o.shows ?? ((_a: A, v: number) => `回傳 ${v}`);
   let n = 0;
   const go = (a: A, parent?: string): number => {
     const id = `n${n++}`;
+    argOf.set(id, a);
     nodes.push({ id, label: o.label(a), ...(parent ? { parent } : {}) });
+    if (o.hit?.(a)) {
+      const v = o.result(a, []);
+      events.push({ id, ret: v, hit: true, note: o.hitNote ? o.hitNote(a, v) : `${o.label(a)} 之前算過了，直接拿出記下來的 ${v}。` });
+      return v;
+    }
     events.push({ id, note: o.callNote ? o.callNote(a) : `呼叫 ${o.label(a)}。` });
     const got = o.calls(a).map((b) => go(b, id));
     const v = o.result(a, got);
@@ -232,17 +246,19 @@ export function callTree<A>(caption: string, o: CallTreeOpts<A>): TreeFig {
   const frames: TreeFrame[] = [];
   const called: string[] = [];
   const returned = new Map<string, number>();
+  const hits = new Set<string>();
   events.forEach((e, i) => {
-    if (e.ret === undefined) called.push(e.id);
-    else returned.set(e.id, e.ret);
+    if (e.ret === undefined || e.hit) called.push(e.id);
+    if (e.hit) hits.add(e.id);
+    if (e.ret !== undefined) returned.set(e.id, e.ret);
     const mark: Record<string, Mark> = {};
     const sub: Record<string, string> = {};
     for (const id of called) {
       mark[id] = returned.has(id) ? 'done' : 'cur';
-      sub[id] = returned.has(id) ? shows(o.root, returned.get(id)!) : '計算中…';
+      sub[id] = hits.has(id) ? `查表 ${returned.get(id)}` : returned.has(id) ? shows(argOf.get(id)!, returned.get(id)!) : '計算中…';
     }
-    // The node of this event stands out from the others on the stack.
-    if (e.ret === undefined) mark[e.id] = 'sel';
+    // The node of this event stands out from the others.
+    if (e.ret === undefined || e.hit) mark[e.id] = 'sel';
     let note = e.note;
     if (i === events.length - 1 && o.end) note = `${note}${o.end}`;
     frames.push({ show: [...called], mark, sub, note });

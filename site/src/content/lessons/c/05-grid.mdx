@@ -12,6 +12,8 @@ import ex1 from './code/05-grid-1.cpp?raw';
 import ex2 from './code/05-grid-2.cpp?raw';
 import ex3 from './code/05-grid-3.cpp?raw';
 import ex4 from './code/05-grid-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/c05.ts';
 
 ## 照規則在格子上移動
 
@@ -29,6 +31,8 @@ import ex4 from './code/05-grid-4.cpp?raw';
 
 `seen` 記錄走過的格子，這是螺旋能往內收的關鍵：外圈走完後，原本的邊界已經被走過的格子取代，碰到它們就要轉彎。表格有 R × C 格，所以迴圈剛好跑 R × C 次。
 
+<Figure fig={fig.spiral} />
+
 ## 斜線走訪
 
 同一條斜線上的格子有一個共同點：
@@ -40,6 +44,8 @@ import ex4 from './code/05-grid-4.cpp?raw';
 
 <Playground client:visible stdin={"3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n"} code={ex2} />
 
+<Figure fig={fig.diagonal} />
+
 ## 撞牆反彈
 
 一顆球在 R 列 C 行的盒子裡斜著走，碰到牆壁就反彈。斜著走的方向用兩個數表示：每一步列加 vr、行加 vc。撞到上下的牆，只有 vr 反過來；撞到左右的牆，只有 vc 反過來。
@@ -47,6 +53,8 @@ import ex4 from './code/05-grid-4.cpp?raw';
 <Playground client:visible stdin={"4 5 0 0 10\n"} code={ex3} />
 
 座標從 0 開始。第 4 步碰到下面的牆，往上彈；第 5 步碰到右邊的牆，往左彈。
+
+<Figure fig={fig.bounce} />
 
 如果要走的步數非常大（例如 10¹⁸ 步），一步一步走會超過時間。這時可以利用**週期**：列的位置每 2 × (R − 1) 步就會回到原樣，行的位置每 2 × (C − 1) 步也是，先把步數取餘數再走。
 
@@ -62,6 +70,8 @@ R 列 C 行的表格，可以把第 r 列第 c 行編成一個號碼 `id = r * C
 | (2, 1) | 9 |
 
 用一個整數代表一格，放進 queue 或當作陣列的索引都比較方便，在高級的「圖」裡也很常用。
+
+<Figure fig={fig.cellId} />
 
 ## 常見錯誤
 

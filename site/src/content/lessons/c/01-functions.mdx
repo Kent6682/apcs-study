@@ -14,6 +14,8 @@ import ex3 from './code/01-functions-3.cpp?raw';
 import ex4 from './code/01-functions-4.cpp?raw';
 import ex5 from './code/01-functions-5.cpp?raw';
 import ex6 from './code/01-functions-6.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/c01.ts';
 
 ## 把一段程式取個名字
 
@@ -32,6 +34,8 @@ import ex6 from './code/01-functions-6.cpp?raw';
 - `return` 會**立刻結束**整個函式。迴圈裡一找到因數就 `return false`，後面不用再檢查。
 - 函式要寫在使用它的地方**前面**，編譯器才認得。
 - 判斷質數只要試到 √n：如果 n = p × q 而且 p ≤ q，那 p 一定不超過 √n。條件寫成 `i * i <= n`，就不用算根號。
+
+<Figure fig={fig.callFlow} />
 
 ## 傳值和傳參考
 
@@ -63,6 +67,8 @@ vector 用傳值的方式傳進函式，整個 vector 會被複製一份。資�
 
 最小公倍數是 a × b ÷ 最大公因數。寫成 `a / gcd(a, b) * b`，**先除再乘**，中間的數比較小，不容易溢位。C++17 也有內建的 `gcd`、`lcm`（在 `<numeric>` 裡），自己會寫比較安心。
 
+<Figure fig={fig.gcd} />
+
 ## 變數的有效範圍
 
 變數只在宣告它的那一對大括號裡有效。
@@ -81,6 +87,8 @@ vector 用傳值的方式傳進函式，整個 vector 會被複製一份。資�
 <Playground client:visible code={ex6} />
 
 參數少了 `&`，函式交換的是兩份複製品。改成 `void mySwap(int& a, int& b)` 就好了。
+
+<Figure fig={fig.swapCopy} />
 
 - **該用 `&` 的參數忘了加**，改不到原本的變數。
 - **函式有回傳型態，卻有某條路徑沒有 `return`**。這時回傳值是不確定的，編譯器只會給警告，不會阻止你。

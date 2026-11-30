@@ -12,6 +12,8 @@ import ex1 from './code/07-enumeration-1.cpp?raw';
 import ex2 from './code/07-enumeration-2.cpp?raw';
 import ex3 from './code/07-enumeration-3.cpp?raw';
 import ex4 from './code/07-enumeration-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/c07.ts';
 
 ## 先估計有幾種可能
 
@@ -35,6 +37,8 @@ n 個東西，每個都可以選或不選，一共 2ⁿ 種選法。初級學過
 
 `mask & (1 << i)` 不是 0，代表第 i 位是 1，也就是選了第 i 個。n = 20 時有一百多萬個 mask，每個檢查 20 位，大約兩千萬步，可以接受。
 
+<Figure fig={fig.masks} />
+
 ## 排列：next_permutation
 
 `next_permutation` 會把一個序列換成「字典順序的下一種排列」，已經是最後一種時回傳 false。所以從**由小到大排好**開始，用 do-while 迴圈就能列出全部的排列。
@@ -54,6 +58,8 @@ n 個東西，每個都可以選或不選，一共 2ⁿ 種選法。初級學過
 <Playground client:visible stdin={"8\n"} code={ex3} />
 
 如果不剪枝，每列 8 種放法、8 列一共 8⁸ = 16777216 種，全部放完才檢查。剪枝之後只試了 15720 次，大約少了一千倍。
+
+<Figure fig={fig.queens} />
 
 兩種斜線的判斷方法和網格走訪那一課一樣：「/」斜線上 `r + c` 相同，「\」斜線上 `r - c` 相同（加上 n 是為了讓索引不會變成負的）。
 

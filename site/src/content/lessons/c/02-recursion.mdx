@@ -13,6 +13,8 @@ import ex2 from './code/02-recursion-2.cpp?raw';
 import ex3 from './code/02-recursion-3.cpp?raw';
 import ex4 from './code/02-recursion-4.cpp?raw';
 import ex5 from './code/02-recursion-5.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/c02.ts';
 
 ## 函式呼叫自己
 
@@ -29,6 +31,8 @@ import ex5 from './code/02-recursion-5.cpp?raw';
 
 寫遞迴關係時，**相信小一點的問題會被正確算出來**，不要試著在腦中追蹤每一層。只要終止條件對、每次都往終止條件靠近，整個遞迴就會對。
 
+<Figure fig={fig.fact} />
+
 ## 看懂遞迴的過程
 
 費氏數列的定義是 f(0) = 0、f(1) = 1，之後每一項是前兩項的和。直接照定義寫成遞迴，並把每一次呼叫印出來，越深的呼叫縮排越多：
@@ -38,6 +42,8 @@ import ex5 from './code/02-recursion-5.cpp?raw';
 這張圖叫做**遞迴樹**。f(4) 呼叫 f(3) 和 f(2)，f(3) 又呼叫 f(2) 和 f(1)……呼叫是一層一層往下，直到終止條件才開始回傳。
 
 仔細看會發現 f(2) 被算了兩次。n 越大，重複的情況越嚴重。
+
+<Figure fig={fig.fib} />
 
 ## 記憶化：算過的不要再算
 
@@ -49,6 +55,8 @@ import ex5 from './code/02-recursion-5.cpp?raw';
 
 記憶化的條件是：**同樣的參數一定算出同樣的答案**。這個想法在高級的動態規劃會再出現。
 
+<Figure fig={fig.memoFib} />
+
 ## 列出所有的可能
 
 遞迴另一個重要的用途，是**一步一步做選擇，列出所有的可能**。下面的程式列出 1 到 n 的所有排列：
@@ -58,6 +66,8 @@ import ex5 from './code/02-recursion-5.cpp?raw';
 `go(k)` 負責決定第 k 個位置放哪個數。它試遍每一個還沒用過的數，每試一個就呼叫 `go(k + 1)` 去決定下一個位置。
 
 最關鍵的是**還原**：`go(k + 1)` 回來之後，要把 `used[x]` 改回 false。因為接下來要在第 k 個位置試別的數，x 在後面的位置應該還能用。這種「選擇、往下、還原」的寫法叫做**回溯**。
+
+<Figure fig={fig.perm} />
 
 n 個數的排列有 n! 種，10! 大約是三百六十萬，再大就太多了。中高級的「枚舉」會再介紹怎麼估計數量。
 

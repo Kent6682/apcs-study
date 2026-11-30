@@ -12,6 +12,8 @@ import ex1 from './code/09-binary-tree-1.cpp?raw';
 import ex2 from './code/09-binary-tree-2.cpp?raw';
 import ex3 from './code/09-binary-tree-3.cpp?raw';
 import ex4 from './code/09-binary-tree-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/c09.ts';
 
 ## 什麼是二元樹
 
@@ -55,6 +57,8 @@ import ex4 from './code/09-binary-tree-4.cpp?raw';
 
 <Playground client:visible stdin={"7\n2 3\n4 5\n0 6\n0 0\n7 0\n0 0\n0 0\n"} code={ex1} />
 
+<Figure fig={fig.walks} />
+
 ## 找出根，再用遞迴算各種數量
 
 題目不一定告訴你根是哪一個。根是**唯一不是任何人子節點**的節點，讀入時把出現過的子節點都標記起來，沒被標記的就是根。
@@ -77,6 +81,8 @@ import ex4 from './code/09-binary-tree-4.cpp?raw';
 
 終止條件都是「節點編號是 0，代表空的子樹」。
 
+<Figure fig={fig.height} />
+
 ## 一層一層走
 
 由上到下、每一層由左到右走訪，叫做**層序走訪**。它就是 BFS：根放進 queue，每次取出一個節點，把它的左、右子節點依序放進去。
@@ -95,6 +101,8 @@ import ex4 from './code/09-binary-tree-4.cpp?raw';
 | i | 2i | 2i + 1 | i / 2 |
 
 高級的優先佇列（heap）就是用這種方式存在陣列裡的。
+
+<Figure fig={fig.complete} />
 
 ## 常見錯誤
 

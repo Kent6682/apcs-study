@@ -12,6 +12,8 @@ import ex1 from './code/08-binary-search-1.cpp?raw';
 import ex2 from './code/08-binary-search-2.cpp?raw';
 import ex3 from './code/08-binary-search-3.cpp?raw';
 import ex4 from './code/08-binary-search-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/c08.ts';
 
 ## 每次砍掉一半
 
@@ -42,6 +44,8 @@ import ex4 from './code/08-binary-search-4.cpp?raw';
 
 hi 一開始設成 n（陣列外面），代表「全部都不符合」。x 比每個數都大時，答案就是 n。
 
+<Figure fig={fig.firstAtLeast} />
+
 **任何「前面都不符合、從某個位置開始全部符合」的問題，都可以套這個寫法**，只要把 `a[mid] >= x` 換成要檢查的條件。
 
 ## lower_bound 和 upper_bound
@@ -60,6 +64,8 @@ C++ 已經寫好了兩個二分搜：
 - x 出現幾次：`upper_bound` 減 `lower_bound`。
 - 介於 l 和 r 之間（含兩端）的有幾個：`upper_bound(r)` 減 `lower_bound(l)`。
 
+<Figure fig={fig.bounds} />
+
 排序一次花 n log n，之後每次查詢只要 log n。查詢很多次時，這比每次從頭找一遍快得多。
 
 ## 對答案二分搜
@@ -76,6 +82,8 @@ C++ 已經寫好了兩個二分搜：
 <Playground client:visible stdin={"7 3\n4 8 2 7 5 3 6\n"} code={ex3} />
 
 範圍從「最重的那一件」到「全部的總重」。每次檢查要走過 n 件貨物，一共檢查大約 log₂(總重) 次。
+
+<Figure fig={fig.trucks} />
 
 ## 常見錯誤
 
