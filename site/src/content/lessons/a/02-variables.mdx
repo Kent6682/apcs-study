@@ -12,6 +12,8 @@ import ex1 from './code/02-variables-1.cpp?raw';
 import ex2 from './code/02-variables-2.cpp?raw';
 import ex3 from './code/02-variables-3.cpp?raw';
 import ex4 from './code/02-variables-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/a02.ts';
 
 ## 變數：有名字的盒子
 
@@ -22,6 +24,8 @@ import ex4 from './code/02-variables-4.cpp?raw';
 <Playground client:visible code={ex1} />
 
 `apples = apples + 3;` 在數學上看起來不合理，但程式裡的 `=` 不是「等於」，而是**「把右邊算出來的結果，放進左邊的變數」**。所以這一行的意思是：先算 5 + 3 得到 8，再把 8 放進 `apples`。
+
+<Figure fig={fig.box} />
 
 `//` 後面到行尾的文字是**註解**，是寫給人看的，編譯器會跳過。
 
@@ -57,6 +61,8 @@ APCS 的題目都會給輸入，程式要把它讀進來才能計算。讀輸入
 <Playground client:visible stdin={"47\n"} code={ex3} />
 
 輸入 47 的時候，`n / 10` 是十位數 4，`n % 10` 是個位數 7。`n % 2` 是 1，代表 47 是奇數。
+
+<Figure fig={fig.divmod} />
 
 計算的順序和數學一樣：先乘除和取餘數，後加減，有括號的先算。不確定的時候就加括號。
 

@@ -13,6 +13,8 @@ import ex2 from './code/07-bitwise-2.cpp?raw';
 import ex3 from './code/07-bitwise-3.cpp?raw';
 import ex4 from './code/07-bitwise-4.cpp?raw';
 import ex5 from './code/07-bitwise-5.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/a07.ts';
 
 ## 條件也是一個值
 
@@ -43,6 +45,8 @@ import ex5 from './code/07-bitwise-5.cpp?raw';
 | 13 | 1101 | 8 + 4 + 1 |
 | 255 | 11111111 | 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 |
 
+<Figure fig={fig.bits13} />
+
 ## 位元運算子
 
 **位元運算**是把兩個數的二進位對齊，一位一位運算。以 12（1100）和 10（1010）為例：
@@ -55,6 +59,10 @@ import ex5 from './code/07-bitwise-5.cpp?raw';
 | `a << k` | 左移 | 全部往左移 k 位，右邊補 0，等於乘以 2 的 k 次方 | `12 << 2` 是 48 |
 | `a >> k` | 右移 | 全部往右移 k 位，最右邊的 k 位丟掉，等於除以 2 的 k 次方 | `12 >> 2` 是 3 |
 | `~a` | NOT | 0 和 1 互換 | `~12` 是 −13 |
+
+<Figure fig={fig.ops} />
+
+<Figure fig={fig.shift} />
 
 <Playground client:visible code={ex2} />
 
@@ -89,6 +97,8 @@ XOR 有兩個特別的性質：`a ^ a` 是 0，`a ^ 0` 是 a。而且一連串 X
 所以把一串數全部 XOR 起來，出現兩次的數會互相抵消。下面的輸入裡，除了一個數以外，其他的數都出現兩次：
 
 <Playground client:visible stdin={"5\n4 9 3 9 4\n"} code={ex4} />
+
+<Figure fig={fig.xorAll} />
 
 ## 常見錯誤
 

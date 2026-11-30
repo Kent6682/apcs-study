@@ -1,0 +1,33 @@
+---
+// <Figure fig={...} /> in a lesson: picks the component for the figure's kind.
+// Figures with steps load their script when they scroll into view; a single
+// frame is plain HTML. The code of a trace is highlighted here, at build time.
+import type { Fig } from '../../lib/figures.ts';
+import { highlight } from '../../lib/highlight.ts';
+import TraceFig from './TraceFig.tsx';
+import CellFig from './CellFig.tsx';
+import TreeFig from './TreeFig.tsx';
+import GraphFig from './GraphFig.tsx';
+import BarsFig from './BarsFig.tsx';
+
+interface Props {
+  fig: Fig;
+}
+
+const { fig } = Astro.props;
+
+let lines: string[] = [];
+if (fig.kind === 'trace') {
+  const html = await highlight(fig.code, 'cpp');
+  lines = html.slice(html.indexOf('<code>') + '<code>'.length, html.lastIndexOf('</code>')).split('\n');
+}
+const steps = fig.kind === 'trace' ? fig.steps.length : fig.kind === 'bars' ? 1 : fig.frames.length;
+const live = steps > 1;
+const { kind: _kind, ...props } = fig as Fig & Record<string, unknown>;
+---
+
+{fig.kind === 'trace' && <TraceFig client:visible caption={fig.caption} lines={lines} steps={fig.steps} stdin={fig.stdin} />}
+{fig.kind === 'cells' && (live ? <CellFig client:visible {...(props as any)} /> : <CellFig {...(props as any)} />)}
+{fig.kind === 'tree' && (live ? <TreeFig client:visible {...(props as any)} /> : <TreeFig {...(props as any)} />)}
+{fig.kind === 'graph' && (live ? <GraphFig client:visible {...(props as any)} /> : <GraphFig {...(props as any)} />)}
+{fig.kind === 'bars' && <BarsFig {...(props as any)} />}

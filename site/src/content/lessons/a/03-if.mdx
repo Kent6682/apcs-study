@@ -13,6 +13,8 @@ import ex2 from './code/03-if-2.cpp?raw';
 import ex3 from './code/03-if-3.cpp?raw';
 import ex4 from './code/03-if-4.cpp?raw';
 import ex5 from './code/03-if-5.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/a03.ts';
 
 ## if：條件成立才做
 
@@ -47,6 +49,8 @@ import ex5 from './code/03-if-5.cpp?raw';
 
 注意第二個條件只寫了 `t >= 18`，沒有寫「而且小於 28」。因為程式會走到這裡，就代表第一個條件 `t >= 28` 不成立，也就是 t 一定小於 28。**照順序排好，後面的條件就可以寫得很簡單。**
 
+<Figure fig={fig.elseIf} />
+
 ## 同時成立、其中一個成立
 
 | 寫法 | 意思 | 什麼時候成立 |
@@ -66,6 +70,8 @@ import ex5 from './code/03-if-5.cpp?raw';
 <Playground client:visible stdin={"6\n"} code={ex5} />
 
 寫法一印出兩行，寫法二只印出一行。**幾件事可能同時發生、而且都要處理時，用獨立的 `if`。幾種情況只會發生其中一種時，用 `else if`。**
+
+<Figure fig={fig.twoIfs} />
 
 這個範例也示範了一件事：區塊裡只有一個指令時，大括號可以省略。但剛開始建議一律加上大括號，可以避免很多錯誤。
 

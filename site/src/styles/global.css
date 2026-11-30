@@ -1795,6 +1795,527 @@ code.rq-text {
   gap: 4px 16px;
 }
 
+/* ---------- lesson figures (圖解) ---------- */
+/* Drawn straight onto the exercise-book page: ink lines, highlighter for what
+   is being looked at, ballpoint blue for pointers, red pen for what is wrong,
+   green for what is finished. */
+
+.fig {
+  margin: 1.6em 0;
+}
+
+.fig-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px 10px;
+  font-family: var(--font-kai);
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+.fig-cap .tab {
+  margin-right: 0;
+}
+
+.fig-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 0 var(--radius) var(--radius) var(--radius);
+  padding: 14px clamp(12px, 3vw, 18px);
+}
+
+.fig-view {
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px;
+}
+
+.fig-note {
+  font-family: var(--font-kai);
+  font-size: 1.06rem;
+  line-height: 1.65;
+  min-height: 1.65em;
+}
+
+.fig-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fig-btn {
+  padding: 3px 14px;
+  font-size: 0.92rem;
+}
+
+.fig-btn:disabled {
+  cursor: default;
+}
+
+.btn-quiet.fig-btn:disabled {
+  opacity: 0.4;
+}
+
+.fig-pos {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+/* code tracer */
+
+.trace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.fig .trace-code {
+  margin: 0;
+  padding: 10px 0;
+  --shiki-light: var(--ink);
+  --shiki-dark: var(--ink);
+}
+
+.trace-code code {
+  display: grid;
+  min-width: max-content;
+}
+
+.trace-line {
+  display: block;
+  padding: 0 14px 0 4px;
+  transition: background-color 0.2s;
+}
+
+.trace-line.is-cur {
+  background: var(--hl);
+}
+
+.trace-no {
+  --shiki-light: var(--ink-3);
+  --shiki-dark: var(--ink-3);
+  display: inline-block;
+  width: 2em;
+  margin-right: 10px;
+  text-align: right;
+  user-select: none;
+}
+
+.trace-line.is-cur .trace-no {
+  --shiki-light: var(--blue);
+  --shiki-dark: var(--blue);
+  font-weight: 700;
+}
+
+.trace-side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.trace-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tv {
+  display: grid;
+  min-width: 4.2em;
+  padding: 3px 10px 5px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: background-color 0.25s;
+}
+
+.tv.is-new {
+  background: var(--hl);
+}
+
+.tv-name {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+
+.tv-val {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.tv-val.is-none {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.tv-arr {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.tv-cell {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 2em;
+  padding: 0 5px 2px;
+  outline: 1px solid var(--line-soft);
+  outline-offset: -0.5px;
+  transition: background-color 0.25s;
+}
+
+.tv-cell small {
+  font-size: 0.68rem;
+  color: var(--ink-3);
+  line-height: 1.3;
+}
+
+.tv-cell b {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.tv-cell.is-new {
+  background: var(--hl);
+}
+
+.tv-cell.is-focus {
+  z-index: 1;
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}
+
+.trace-io {
+  display: grid;
+  gap: 2px;
+}
+
+.trace-label {
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+
+.fig .trace-io pre {
+  margin: 0;
+  min-height: 2.1em;
+  padding: 5px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.trace-io mark {
+  background: var(--hl);
+  color: inherit;
+}
+
+@media (max-width: 40rem) {
+  .trace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* cells: arrays, grids, stacks */
+
+.cells {
+  display: inline-grid;
+  margin: 2px 0;
+  font-family: var(--font-mono);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cw);
+  height: 2.6em;
+  padding: 0 2px;
+  outline: 1.5px solid var(--line);
+  outline-offset: -0.75px;
+  background: var(--surface);
+  white-space: nowrap;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.cell.is-gone {
+  outline: none;
+  background: none;
+}
+
+.cell.cur {
+  background: var(--hl);
+}
+
+.cell.sel {
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.cell.done {
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.cell.bad {
+  background: var(--red-soft);
+  color: var(--red);
+  text-decoration: line-through;
+}
+
+.cell.dim {
+  background: none;
+  color: var(--ink-3);
+  outline-style: dashed;
+  outline-color: var(--ink-3);
+}
+
+.cell-idx {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.cell-idx-row,
+.cells-stack .cell-idx {
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+
+.cell-ptr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 3px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--blue);
+}
+
+.cell-ptr-side {
+  flex-direction: row;
+  padding: 0 0 0 8px;
+  white-space: nowrap;
+}
+
+/* Cells are sized in em: a smaller font lets wide grids fit a phone. */
+@media (max-width: 30rem) {
+  .cells {
+    font-size: 0.86rem;
+  }
+}
+
+/* trees and graphs */
+
+.tree-svg,
+.graph-svg {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.tn rect,
+.tn circle,
+.gn circle {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+  transition: fill 0.25s, stroke 0.25s;
+}
+
+.tn text,
+.gn text {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.gn text {
+  font-weight: 700;
+}
+
+.tn .tn-sub {
+  fill: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.tn.cur rect,
+.tn.cur circle,
+.gn.cur circle {
+  fill: var(--hl);
+}
+
+.tn.sel rect,
+.tn.sel circle,
+.gn.sel circle {
+  fill: var(--blue-soft);
+  stroke: var(--blue);
+  stroke-width: 2.2;
+}
+
+.tn.done rect,
+.tn.done circle,
+.gn.done circle {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+}
+
+.tn.bad rect,
+.tn.bad circle,
+.gn.bad circle {
+  fill: var(--red-soft);
+  stroke: var(--red);
+}
+
+.tn,
+.te,
+.gn,
+.ge {
+  transition: opacity 0.3s;
+}
+
+.tn.dim,
+.gn.dim {
+  opacity: 0.4;
+}
+
+.tn.is-hidden,
+.te.is-hidden {
+  opacity: 0;
+}
+
+.te {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+}
+
+.gn .gt {
+  fill: var(--blue);
+  font-size: 13px;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.ge {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  transition: stroke 0.25s, opacity 0.25s;
+}
+
+.ge.cur,
+.ge.sel {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+
+.ge.done {
+  stroke: var(--ok);
+  stroke-width: 3;
+}
+
+.ge.bad {
+  stroke: var(--red);
+  stroke-dasharray: 5 4;
+}
+
+.ge.dim {
+  opacity: 0.3;
+}
+
+.ge-head {
+  fill: var(--ink-3);
+}
+
+.gw {
+  fill: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* bars */
+
+.bars {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.bars-row {
+  display: contents;
+}
+
+.bars-label {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+
+.bars-track {
+  height: 1.1em;
+}
+
+.bars-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  outline: 1.5px solid var(--blue);
+  outline-offset: -0.75px;
+  background: var(--blue-soft);
+}
+
+.bars-fill.bad {
+  outline-color: var(--red);
+  background: var(--red-soft);
+}
+
+.bars-fill.done {
+  outline-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.bars-text {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fig * {
+    transition: none !important;
+  }
+}
+
 /* Grid columns must not grow to fit a wide child (a code block, a table): it scrolls inside instead. */
 .practice,
 .rq-list,

@@ -12,6 +12,8 @@ import ex1 from './code/01-hello-1.cpp?raw';
 import ex2 from './code/01-hello-2.cpp?raw';
 import ex3 from './code/01-hello-3.cpp?raw';
 import ex4 from './code/01-hello-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/a01.ts';
 
 ## 先跑一次
 
@@ -51,6 +53,10 @@ import ex4 from './code/01-hello-4.cpp?raw';
 `"\n"` 代表「換到下一行」。如果沒有它，下一次印的東西會直接接在後面。
 
 <Playground client:visible code={ex3} />
+
+按「下一步」一行一行看：輸出就像寫字一樣，從上一次停下來的地方接著寫，遇到 `"\n"` 才換到下一行。
+
+<Figure fig={fig.order} />
 
 你也會看到有人用 `endl` 換行，例如 `cout << "A" << endl;`。兩種寫法印出來的結果一樣。輸出很多行的時候 `"\n"` 比較快，所以這個網站一律用 `"\n"`。
 

@@ -13,6 +13,8 @@ import ex2 from './code/04-loops-2.cpp?raw';
 import ex3 from './code/04-loops-3.cpp?raw';
 import ex4 from './code/04-loops-4.cpp?raw';
 import ex5 from './code/04-loops-5.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/a04.ts';
 
 ## while：條件成立就一直做
 
@@ -40,6 +42,10 @@ import ex5 from './code/04-loops-5.cpp?raw';
 
 輸入 10，程式算出 1 + 2 + … + 10 = 55。把輸入改成 100 試試看。
 
+下面用輸入 3 一步一步走一遍，注意 `for` 那一行的三段各在什麼時候執行：
+
+<Figure fig={fig.forSum} />
+
 `sum` 要在迴圈**外面**宣告，並且設成 0。如果寫在迴圈裡面，每一輪都會被重新設成 0，最後只剩下最後一個數。
 
 ## 一邊讀一邊算
@@ -55,6 +61,8 @@ APCS 的輸入常常是「先給一個數 n，接著給 n 個數」。這時用 
 
 最大值不要隨便從 0 開始。如果所有的數都是負的，最大值會被誤算成 0。用「第一個數」當起點最安全，這裡用 `i == 0` 判斷是不是第一個。
 
+<Figure fig={fig.readAndCount} />
+
 ## break 和 continue
 
 - `break`：**整個迴圈**立刻結束，跳到迴圈後面。
@@ -63,6 +71,8 @@ APCS 的輸入常常是「先給一個數 n，接著給 n 個數」。這時用 
 <Playground client:visible code={ex4} />
 
 不是 3 的倍數的數被 `continue` 跳過，所以不會印出來。印出 12 之後，因為 12 也是 4 的倍數，`break` 讓迴圈提早結束，所以 15 和 18 都沒有印。
+
+<Figure fig={fig.jump} />
 
 ## 常見錯誤
 

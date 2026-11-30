@@ -14,6 +14,8 @@ import ex3 from './code/06-integer-traps-3.cpp?raw';
 import ex4 from './code/06-integer-traps-4.cpp?raw';
 import ex5 from './code/06-integer-traps-5.cpp?raw';
 import ex6 from './code/06-integer-traps-6.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/a06.ts';
 
 ## 整數除法：小數直接丟掉
 
@@ -58,6 +60,8 @@ C++ 的整數除法是把小數直接**丟掉**，也就是往 0 的方向取整
 - a 剛好是 b 的倍數時，加上 b − 1 還到不了下一個倍數，結果不變。
 - a 除以 b 有餘數時，加上 b − 1 一定會越過下一個倍數，結果多 1。
 
+<Figure fig={fig.ceil} />
+
 把輸入改成 `25 5` 和 `26 5` 試試看。
 
 ## 拆出每一位數
@@ -68,6 +72,8 @@ C++ 的整數除法是把小數直接**丟掉**，也就是往 0 的方向取整
 
 9075 的每一位依序拿出來是 5、7、0、9，所以有 4 位數，數字和是 21。`reversed * 10 + d` 把拿出來的數字接在後面，最後得到倒過來的 5709。`n /= 10` 是 `n = n / 10` 的簡寫。
 
+<Figure fig={fig.digits} />
+
 把輸入改成 0 試試看：位數印出 0，可是 0 是一位數。這是因為 `while (n > 0)` 一開始條件就不成立。可以先判斷 n 是不是 0，或是改用 `do { ... } while (n > 0);`，它會先做一次，才檢查條件。
 
 ## 溢位：算到一半就超過
@@ -77,6 +83,8 @@ C++ 的整數除法是把小數直接**丟掉**，也就是往 0 的方向取整
 <Playground client:visible stdin={"100000\n"} code={ex5} />
 
 三行應該都是一百億，第一行卻是錯的。原因是：**算式用什麼型態計算，由參與計算的數決定，和結果要放進哪個變數無關**。`a * a` 兩邊都是 int，就用 int 算，算的時候已經溢位，放進 long long 也救不回來。
+
+<Figure fig={fig.overflow} />
 
 修法是讓算式最先算的地方就有 long long：
 
