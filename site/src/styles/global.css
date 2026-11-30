@@ -871,6 +871,16 @@ tbody th {
   color: var(--ink-2);
 }
 
+.lesson-practice {
+  margin-top: 40px;
+}
+
+.lesson-practice-src {
+  margin-left: 0.6em;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
 /* ---------- editor, playground, outputs ---------- */
 
 .editor {
