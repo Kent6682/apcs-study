@@ -1,0 +1,96 @@
+---
+title: 函式
+level: C
+order: 1
+summary: 把一段常用的程式包成函式：參數與回傳值、傳值與傳參考、把 vector 傳進函式，以及變數的有效範圍。
+minutes: 30
+exercise: ex-c01
+---
+
+import Playground from '../../../components/Playground.tsx';
+import ex1 from './code/01-functions-1.cpp?raw';
+import ex2 from './code/01-functions-2.cpp?raw';
+import ex3 from './code/01-functions-3.cpp?raw';
+import ex4 from './code/01-functions-4.cpp?raw';
+import ex5 from './code/01-functions-5.cpp?raw';
+import ex6 from './code/01-functions-6.cpp?raw';
+
+## 把一段程式取個名字
+
+同一段計算要在很多地方用到時，把它包成一個**函式**，取一個名字，需要時「呼叫」它。程式會變短，也更容易讀和檢查。其實 `main` 本身就是一個函式。
+
+<Playground client:visible stdin={"1 30\n"} code={ex1} />
+
+```cpp
+回傳的型態 函式名稱(參數的型態 參數名稱, ...) {
+    ...
+    return 回傳值;
+}
+```
+
+- `bool isPrime(int n)`：需要一個 int，算完回傳 true 或 false。
+- `return` 會**立刻結束**整個函式。迴圈裡一找到因數就 `return false`，後面不用再檢查。
+- 函式要寫在使用它的地方**前面**，編譯器才認得。
+- 判斷質數只要試到 √n：如果 n = p × q 而且 p ≤ q，那 p 一定不超過 √n。條件寫成 `i * i <= n`，就不用算根號。
+
+## 傳值和傳參考
+
+呼叫函式時，參數預設是**複製**一份傳進去，函式裡怎麼改都不會影響原本的變數。參數名稱前加上 `&`，傳進去的就是變數**本人**。
+
+<Playground client:visible code={ex2} />
+
+`void` 表示這個函式不回傳任何值。`swapTwo` 要改到呼叫者的兩個變數，所以兩個參數都要加 `&`。
+
+## 把 vector 傳進函式
+
+vector 用傳值的方式傳進函式，整個 vector 會被複製一份。資料多的時候很慢，如果在迴圈裡呼叫，常常就超過時間了。
+
+<Playground client:visible code={ex3} />
+
+| 參數寫法 | 意思 | 什麼時候用 |
+| --- | --- | --- |
+| `vector<int> v` | 複製一份 | 幾乎不用 |
+| `vector<int>& v` | 直接用原本的 | 函式要修改內容 |
+| `const vector<int>& v` | 直接用原本的，但不能改 | 函式只需要讀 |
+
+一般的陣列傳進函式時，不會複製，函式裡改了就是改到原本的陣列。
+
+## 常用的小函式：最大公因數
+
+**輾轉相除法**求最大公因數：a 和 b 的最大公因數，等於 b 和 a % b 的最大公因數。一直換下去，直到餘數是 0。
+
+<Playground client:visible stdin={"12 18\n"} code={ex4} />
+
+最小公倍數是 a × b ÷ 最大公因數。寫成 `a / gcd(a, b) * b`，**先除再乘**，中間的數比較小，不容易溢位。C++17 也有內建的 `gcd`、`lcm`（在 `<numeric>` 裡），自己會寫比較安心。
+
+## 變數的有效範圍
+
+變數只在宣告它的那一對大括號裡有效。
+
+<Playground client:visible code={ex5} />
+
+- **區域變數**：宣告在函式或大括號裡，離開就消失，下次呼叫重新建立。
+- **全域變數**：宣告在所有函式外面，每個函式都看得到，一開始是 0。
+
+解題時常把大陣列、地圖、圖這些很多函式都要用的資料放在全域，省去一直傳參數的麻煩。但計數用的小變數，最好還是放在需要它的地方，比較不會被別的函式意外改到。
+
+## 常見錯誤
+
+下面的函式想交換兩個變數，結果沒有換。
+
+<Playground client:visible code={ex6} />
+
+參數少了 `&`，函式交換的是兩份複製品。改成 `void mySwap(int& a, int& b)` 就好了。
+
+- **該用 `&` 的參數忘了加**，改不到原本的變數。
+- **函式有回傳型態，卻有某條路徑沒有 `return`**。這時回傳值是不確定的，編譯器只會給警告，不會阻止你。
+- **大的 vector 用傳值**，每次呼叫都複製一次，程式變得很慢。
+- **函式寫在 `main` 後面**，編譯時會出現 `was not declared in this scope`。
+- **`i * i <= n` 溢位**。n 接近 int 的上限時，`i * i` 可能超過 int；n 是 long long 時，i 也要用 long long。
+
+## 重點整理
+
+- 函式 = 回傳型態 + 名稱 + 參數 + 內容；`return` 立刻結束函式。
+- 參數加 `&` 是傳參考，可以改到原本的變數；不加是複製一份。
+- vector 參數用 `vector<int>&` 或 `const vector<int>&`，避免複製。
+- 全域變數每個函式都看得到，一開始是 0；區域變數離開大括號就消失。
