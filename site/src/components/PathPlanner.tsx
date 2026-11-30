@@ -21,11 +21,13 @@ export interface PlanProblem {
 interface Props {
   lessons: PlanLesson[];
   problems: PlanProblem[];
+  /** Where the mistake notebook is, for the "due for a redo" reminder. */
+  notebookHref: string;
 }
 
 const pct = (grade: number) => `${(grade - 1) * 25}%`;
 
-export default function PathPlanner({ lessons, problems }: Props) {
+export default function PathPlanner({ lessons, problems, notebookHref }: Props) {
   const progress = useProgress();
   const profile: Profile = progress.profile ?? DEFAULT_PROFILE;
   const chosen = progress.profile !== undefined;
@@ -39,6 +41,8 @@ export default function PathPlanner({ lessons, problems }: Props) {
   const nextLesson = lessons.find((l) => inPath(l.level) && l.href && !progress.lessons[l.id]);
   const nextProblem = problems.find((p) => inPath(p.level) && (progress.problems[p.id]?.best ?? 0) < 100);
   const next = nextLesson ? { href: nextLesson.href!, label: `讀「${nextLesson.title}」` } : nextProblem ? { href: nextProblem.href, label: `做「${nextProblem.title}」` } : null;
+  const now = Date.now();
+  const due = Object.values(progress.reviews ?? {}).filter((r) => r.due <= now).length;
 
   return (
     <div className="planner">
@@ -106,6 +110,11 @@ export default function PathPlanner({ lessons, problems }: Props) {
             <a className="btn btn-primary" href={next.href}>
               下一步：{next.label}
             </a>
+          )}
+          {due > 0 && (
+            <p className="notice">
+              錯題本有 {due} 題到了該重做的時間，<a href={notebookHref}>去重做</a>。
+            </p>
           )}
         </div>
 

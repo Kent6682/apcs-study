@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PathPlanner from '../components/PathPlanner.tsx';
 import { planLessons, planProblems } from '../lib/content.ts';
+import { url } from '../lib/url.ts';
 
 const lessons = await planLessons();
 const problems = await planProblems();
@@ -16,5 +17,5 @@ const problems = await planProblems();
     </p>
   </div>
 
-  <PathPlanner client:load lessons={lessons} problems={problems} />
+  <PathPlanner client:load lessons={lessons} problems={problems} notebookHref={url('progress/#r-notebook')} />
 </Base>

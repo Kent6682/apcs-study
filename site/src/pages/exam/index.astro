@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ExamRoom from '../../components/ExamRoom.tsx';
+import type { ExamSet, PoolProblem } from '../../components/ExamRoom.tsx';
+import { NEW_FORMAT_FROM, examLabel } from '../../data/pastExams.ts';
+import { levelById } from '../../lib/levels.ts';
+import type { LevelId } from '../../lib/levels.ts';
+import { url } from '../../lib/url.ts';
+
+const past = (await getCollection('problems')).filter((p) => p.data.kind === 'past');
+
+// Real new-format papers: the three problems of one booklet in one month.
+const groups = new Map<string, typeof past>();
+for (const p of past) {
+  if ((p.data.exam ?? '') < NEW_FORMAT_FROM) continue;
+  const key = `${p.data.exam}|${p.data.level}`;
+  groups.set(key, [...(groups.get(key) ?? []), p]);
+}
+const sets: ExamSet[] = [...groups.entries()]
+  .filter(([, ps]) => ps.length === 3)
+  .map(([key, ps]) => {
+    const [exam, level] = key.split('|') as [string, LevelId];
+    const sorted = [...ps].sort((a, b) => (a.data.slot ?? 0) - (b.data.slot ?? 0));
+    return { key, label: `${examLabel(exam)}${levelById(level).booklet}`, level, problems: sorted.map((p) => p.id), titles: sorted.map((p) => p.data.title) };
+  })
+  .sort((a, b) => b.key.localeCompare(a.key));
+const pool: PoolProblem[] = past.map((p) => ({ id: p.id, title: p.data.title, level: p.data.level }));
+---
+
+<Base title="模擬考" description="APCS 程式實作模擬考：選一個題本，3 題、120 分鐘，交卷後依官方對照表換算級分。" section="exam">
+  <div class="page-head">
+    <h1>程式實作模擬考</h1>
+    <p>
+      和正式考試一樣：選一個題本，3 題、120 分鐘，每題 100 分。交卷後依官方的對照表換算級分。程式識讀也有模擬考，在<a
+        href={url('reading/exam/')}>程式識讀</a
+      >那一區。
+    </p>
+  </div>
+
+  <ExamRoom client:only="react" sets={sets} pool={pool} dataBase={url('exam-data/')} problemBase={url('problems/')} progressHref={url('progress/')} />
+</Base>

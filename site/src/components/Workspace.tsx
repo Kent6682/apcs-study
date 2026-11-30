@@ -28,6 +28,12 @@ interface Props {
   timeLimit: number;
   starter?: string;
   testsUrl: string;
+  /** Where the draft is saved; the mock exam keeps its drafts apart from practice. Defaults to `id`. */
+  codeKey?: string;
+  /** Called with the score of every submission (the mock exam keeps its own best). */
+  onJudged?: (score: number) => void;
+  /** Hide the practice record (best score, attempts), e.g. during a mock exam. */
+  hideRecord?: boolean;
 }
 
 interface SampleOutcome {
@@ -53,7 +59,7 @@ const VERDICT_TEXT: Record<TestVerdict, string> = {
 
 const clip = (s: string, n = 600) => (s.length > n ? `${s.slice(0, n)}\n…（以下省略）` : s);
 
-export default function Workspace({ id, samples, subtasks, timeLimit, starter, testsUrl }: Props) {
+export default function Workspace({ id, samples, subtasks, timeLimit, starter, testsUrl, codeKey = id, onJudged, hideRecord }: Props) {
   const template = starter ?? DEFAULT_STARTER;
   const code = useRef(template);
   const [version, setVersion] = useState(0);
@@ -66,23 +72,23 @@ export default function Workspace({ id, samples, subtasks, timeLimit, starter, t
 
   // Bring back the learner's last draft for this problem.
   useEffect(() => {
-    const saved = loadCode(id);
+    const saved = loadCode(codeKey);
     if (saved !== null && saved !== template) {
       code.current = saved;
       setVersion((v) => v + 1);
     }
     return () => clearTimeout(saveTimer.current);
-  }, [id, template]);
+  }, [codeKey, template]);
 
   function onChange(next: string) {
     code.current = next;
     clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => saveCode(id, next), 400);
+    saveTimer.current = setTimeout(() => saveCode(codeKey, next), 400);
   }
 
   function resetCode() {
     if (code.current !== template && !window.confirm('要把程式還原成一開始的樣子嗎？你目前寫的內容會消失。')) return;
-    clearCode(id);
+    clearCode(codeKey);
     code.current = template;
     setVersion((v) => v + 1);
     setPanel({ kind: 'idle' });
@@ -124,6 +130,7 @@ export default function Workspace({ id, samples, subtasks, timeLimit, starter, t
         onProgress: (done: TestOutcome[], total: number) => setPanel({ kind: 'busy', what: `評分中：第 ${done.length} / ${total} 筆` }),
       });
       recordSubmission(id, summary.score);
+      onJudged?.(summary.score);
       return { kind: 'judged', summary, file };
     });
 
@@ -131,7 +138,7 @@ export default function Workspace({ id, samples, subtasks, timeLimit, starter, t
     <section className="ws" aria-label="作答區">
       <div className="ws-head">
         <h2>作答區</h2>
-        {record && (
+        {record && !hideRecord && (
           <p className="ws-best">
             最佳 {record.best} 分 · 送出 {record.attempts} 次
           </p>

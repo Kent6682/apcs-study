@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProgressReport from '../../components/ProgressReport.tsx';
+import type { ReportLesson, ReportProblem, ReportQuestion } from '../../components/ProgressReport.tsx';
+import { CURRICULUM } from '../../lib/curriculum.ts';
+import { sortedProblems, sourceLabel } from '../../lib/content.ts';
+import { lessonUrl, problemUrl, url } from '../../lib/url.ts';
+import { READING, READING_TYPES } from '../../data/reading.ts';
+
+const written = new Map((await getCollection('lessons')).map((l) => [l.id, l]));
+const lessons: ReportLesson[] = CURRICULUM.filter((c) => written.has(c.id)).map((c) => ({
+  id: c.id,
+  title: written.get(c.id)!.data.title,
+  level: c.level,
+  href: lessonUrl(c.id),
+}));
+
+const all = await sortedProblems();
+const problems: ReportProblem[] = all.map((p) => ({
+  id: p.id,
+  title: p.data.title,
+  level: p.data.level,
+  kind: p.data.kind,
+  topics: p.data.topics,
+  href: problemUrl(p.id),
+  source: sourceLabel(p.data),
+}));
+
+// The lesson most often linked from the problems of a topic teaches that topic.
+const counts = new Map<string, Map<string, number>>();
+for (const p of all) {
+  for (const t of p.data.topics) {
+    const m = counts.get(t) ?? new Map<string, number>();
+    for (const l of p.data.lessons) m.set(l, (m.get(l) ?? 0) + 1);
+    counts.set(t, m);
+  }
+}
+const topicLessons: Record<string, { title: string; href: string }> = {};
+for (const [t, m] of counts) {
+  const best = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (best && written.has(best[0])) topicLessons[t] = { title: written.get(best[0])!.data.title, href: lessonUrl(best[0]) };
+}
+
+const questions: ReportQuestion[] = READING.map((q) => ({ id: q.id, type: q.type }));
+---
+
+<Base title="我的進度" description="讀過的課、解出的題目、弱點分析、錯題本和模擬考紀錄。" section="progress">
+  <div class="page-head">
+    <h1>我的進度</h1>
+    <p>這裡的紀錄都存在這個瀏覽器裡，不會上傳到任何地方。</p>
+  </div>
+
+  <ProgressReport
+    client:only="react"
+    lessons={lessons}
+    problems={problems}
+    questions={questions}
+    typeNames={READING_TYPES}
+    topicLessons={topicLessons}
+    links={{ home: url(''), exam: url('exam/'), reading: url('reading/'), readingExam: url('reading/exam/'), problems: url('problems/') }}
+  />
+</Base>

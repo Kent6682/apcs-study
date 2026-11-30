@@ -1,0 +1,168 @@
+---
+layout: ../layouts/Article.astro
+title: C++ 速查表
+lead: 考場常用的 C++17 寫法：骨架、型態範圍、字串、STL 容器和演算法、常見的解題模板，以及送出前的檢查清單。
+---
+
+## 骨架與輸入輸出
+
+```cpp
+#include <bits/stdc++.h>   // g++ 才有，一次引入全部的標準函式庫
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);   // 資料多時讓 cin、cout 變快
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    cout << n << "\n";             // 用 "\n"，不要用 endl
+    return 0;
+}
+```
+
+| 想做的事 | 寫法 |
+| --- | --- |
+| 讀到輸入結束 | `while (cin >> x) { ... }` |
+| 讀一整行 | `getline(cin, s);`（前面用過 `cin >>` 要先 `cin.ignore();`） |
+| 印小數 | `cout << fixed << setprecision(2) << x;` |
+| 數字之間空一格、行尾不多空格 | `if (i > 0) cout << " "; cout << a[i];` |
+
+用了 `sync_with_stdio(false)` 之後，就不要再和 `scanf`、`printf` 混用。
+
+## 型態與範圍
+
+| 型態 | 範圍 | 什麼時候用 |
+| --- | --- | --- |
+| `int` | 約 ±2.1 × 10⁹ | 一般的數 |
+| `long long` | 約 ±9.2 × 10¹⁸ | 總和、乘積、計數可能超過 21 億 |
+| `double` | 約 15 位有效數字 | 小數，比較時小心誤差 |
+| `char` | 一個字元 | `c - '0'` 換成數字，`c - 'a'` 換成字母位置 |
+
+- 乘法先轉型：`1LL * a * b`。
+- 無條件進位（a、b 是正數）：`(a + b - 1) / b`。
+- 負數取餘數會是負的：`((x % m) + m) % m`。
+- 最大公因數：`gcd(a, b)`（`<numeric>`），二進位有幾個 1：`__builtin_popcount(x)`。
+
+## 字串
+
+| 寫法 | 意思 |
+| --- | --- |
+| `s.size()`、`s[i]` | 長度、第 i 個字元 |
+| `s.substr(i, len)` | 從 i 開始取 len 個 |
+| `s.find(t)` | 第一次出現的位置，找不到是 `string::npos` |
+| `stoi(s)`、`stoll(s)`、`to_string(n)` | 字串和數字互換 |
+| `isdigit(c)`、`isalpha(c)`、`toupper(c)` | 判斷和轉換字元（`<cctype>`） |
+| `reverse(s.begin(), s.end())` | 倒過來 |
+
+## vector 和常用演算法
+
+```cpp
+vector<int> v(n);                          // n 個 0
+vector<vector<int>> g(R, vector<int>(C));  // R 列 C 行
+sort(v.begin(), v.end());                  // 由小到大
+sort(v.begin(), v.end(), greater<int>());  // 由大到小
+v.erase(unique(v.begin(), v.end()), v.end());          // 排序後去除重複
+int i = lower_bound(v.begin(), v.end(), x) - v.begin(); // 第一個 >= x
+int j = upper_bound(v.begin(), v.end(), x) - v.begin(); // 第一個 > x
+int mx = *max_element(v.begin(), v.end());
+long long sum = accumulate(v.begin(), v.end(), 0LL);    // <numeric>，起始值用 0LL
+```
+
+範圍都是「包含左端、不包含右端」。陣列寫成 `sort(a, a + n)`。
+
+## 其他容器
+
+| 容器 | 用途 | 常用操作 |
+| --- | --- | --- |
+| `stack<int>` | 後進先出 | `push`、`top`、`pop`、`empty` |
+| `queue<int>` | 先進先出、BFS | `push`、`front`、`pop`、`empty` |
+| `priority_queue<int>` | 隨時取最大 | `push`、`top`、`pop` |
+| `priority_queue<int, vector<int>, greater<int>>` | 隨時取最小 | 同上 |
+| `set<int>` | 不重複、自動排序 | `insert`、`count`、`erase`、`lower_bound` |
+| `map<string, int>` | 用任何值當索引的計數 | `m[key]++`、`m.count(key)` |
+| `pair<int, int>`、`tuple` | 綁在一起排序 | 先比第一個，再比第二個 |
+
+`top`、`front`、`pop` 之前一定要確定容器不是空的。
+
+## 常見的解題模板
+
+二分搜：找第一個符合條件的位置。
+
+```cpp
+long long lo = 0, hi = n;          // 答案在 [lo, hi]
+while (lo < hi) {
+    long long mid = (lo + hi) / 2;
+    if (ok(mid)) hi = mid;
+    else lo = mid + 1;
+}
+```
+
+BFS：網格上的最少步數。
+
+```cpp
+int dr[4] = {-1, 1, 0, 0}, dc[4] = {0, 0, -1, 1};
+queue<pair<int, int>> q;
+dist[sr][sc] = 0;                  // 其他格子一開始是 -1
+q.push({sr, sc});
+while (!q.empty()) {
+    auto [r, c] = q.front();
+    q.pop();
+    for (int d = 0; d < 4; d++) {
+        int nr = r + dr[d], nc = c + dc[d];
+        if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
+        if (g[nr][nc] == '#' || dist[nr][nc] != -1) continue;
+        dist[nr][nc] = dist[r][c] + 1;
+        q.push({nr, nc});
+    }
+}
+```
+
+前綴和與並查集。
+
+```cpp
+for (int i = 1; i <= n; i++) P[i] = P[i - 1] + a[i];   // 第 l 到 r 的和：P[r] - P[l - 1]
+
+int find(int x) { return parent[x] == x ? x : parent[x] = find(parent[x]); }
+void unite(int a, int b) { parent[find(a)] = find(b); }
+```
+
+Dijkstra：有長度的最短路。
+
+```cpp
+priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;
+dist[s] = 0;
+pq.push({0, s});
+while (!pq.empty()) {
+    auto [d, u] = pq.top();
+    pq.pop();
+    if (d > dist[u]) continue;
+    for (auto [v, w] : adj[u]) {
+        if (dist[u] + w < dist[v]) {
+            dist[v] = dist[u] + w;
+            pq.push({dist[v], v});
+        }
+    }
+}
+```
+
+## 從範圍推出要多快
+
+| n 的上限 | 可以接受的複雜度 |
+| --- | --- |
+| 10 左右 | O(n!) |
+| 20 左右 | O(2ⁿ) |
+| 500 | O(n³) |
+| 5000 | O(n²) |
+| 2 × 10⁵ | O(n log n) |
+| 10⁷ | O(n) |
+
+一秒大約能做 10⁸ 次簡單運算。
+
+## 送出前的檢查清單
+
+- **溢位**：總和、乘積、計數會不會超過 21 億？
+- **邊界**：n = 1、全部相同、全部是負數、答案是 0 的情況。
+- **輸出格式**：空格、換行、大小寫和題目一模一樣。
+- **陣列大小**：照題目的上限開，大陣列開在 `main` 外面。
+- **多筆資料**：每一筆開始前，計數和陣列有沒有歸零？
+- **除錯輸出**：印到 `cerr` 的東西不影響答案，但會拖慢速度，交出去之前刪掉。

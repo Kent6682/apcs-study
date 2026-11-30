@@ -132,7 +132,7 @@ const origin = data.zerojudge || data.aacpoj ? externalLink({ slot: 0, title: da
           solution && (
             <>
               <h2>題解</h2>
-              <details>
+              <details data-peek={entry.id}>
                 <summary>看題解和參考程式（建議自己先試過再看）</summary>
                 {Editorial && <Editorial />}
                 <Code code={solution.trimEnd()} lang="cpp" themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} />
@@ -169,3 +169,13 @@ const origin = data.zerojudge || data.aacpoj ? externalLink({ slot: 0, title: da
     />
   </div>
 </Base>
+
+<script>
+  // Opening the editorial before solving puts the problem in the mistake notebook.
+  import { markPeeked } from '../../lib/progress.ts';
+  document.querySelectorAll<HTMLDetailsElement>('details[data-peek]').forEach((d) => {
+    d.addEventListener('toggle', () => {
+      if (d.open && d.dataset.peek) markPeeked(d.dataset.peek);
+    });
+  });
+</script>

@@ -838,6 +838,15 @@ tbody th {
   width: auto;
 }
 
+/* A wide table in an article scrolls on its own instead of widening the page. */
+@media (max-width: 48rem) {
+  .prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
 .lesson-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1196,4 +1205,594 @@ details[open] > summary {
   td {
     padding-inline: 10px;
   }
+}
+
+/* ---------- mock exam ---------- */
+
+.exam-setup,
+.exam-result {
+  display: grid;
+  gap: 28px;
+  max-width: 52rem;
+}
+
+.exam-field {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.exam-field legend {
+  font-family: var(--font-kai);
+  font-weight: 700;
+  font-size: 1.2rem;
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.exam-bands {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.exam-papers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 8px;
+}
+
+.exam-paper {
+  position: relative;
+  cursor: pointer;
+}
+
+.exam-paper input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+
+.exam-paper > span {
+  display: grid;
+  gap: 2px;
+  height: 100%;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+
+.exam-paper small {
+  color: var(--ink-2);
+}
+
+.exam-paper input:checked + span {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.exam-paper input:focus-visible + span {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.exam-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.exam-start p {
+  flex: 1 1 22rem;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+
+/* The exam bar stays in view: the clock is the one thing that must never scroll away. */
+.exam-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.exam-bar-title {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.exam-clock {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-clock.is-low {
+  color: var(--red);
+}
+
+.exam-total b {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+}
+
+.exam-tabs {
+  margin-bottom: 18px;
+}
+
+.exam-tabs button small {
+  margin-left: 8px;
+  opacity: 0.75;
+}
+
+.exam-q-title {
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+}
+
+.exam-score {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(16px, 3vw, 28px);
+}
+
+.exam-score-label {
+  color: var(--ink-2);
+}
+
+.exam-score-big b {
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.exam-grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 6px;
+}
+
+/* ---------- progress report ---------- */
+
+.report {
+  display: grid;
+  gap: 40px;
+  max-width: 60rem;
+}
+
+.report h2 {
+  margin-bottom: 14px;
+}
+
+.report h3 {
+  margin: 20px 0 10px;
+}
+
+.report-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 12px;
+}
+
+.report-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.report-label {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.report-num b {
+  font-family: var(--font-mono);
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+
+.report-note {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+/* Progress is drawn with the highlighter, like the chosen path on the home page ruler. */
+.bar {
+  display: block;
+  width: 100%;
+  max-width: 14rem;
+  height: 8px;
+  margin-top: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--hl);
+}
+
+td .bar {
+  display: inline-block;
+  vertical-align: middle;
+  width: 6rem;
+  margin: 0 0 0 8px;
+}
+
+.report-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.report-list > li {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+
+.notebook-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.notebook-row small {
+  color: var(--ink-3);
+  margin-left: 6px;
+}
+
+.notebook-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media print {
+  .site-head,
+  .site-foot,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+}
+
+/* ---------- 程式識讀 ---------- */
+
+.reading-intro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+  max-width: 60rem;
+}
+
+.reading-link {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.reading-link b {
+  font-family: var(--font-kai);
+  font-size: 1.1rem;
+}
+
+a.reading-link b {
+  color: var(--blue);
+}
+
+.reading-link span {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.reading-foot {
+  margin-top: 28px;
+  max-width: 52rem;
+}
+
+.practice,
+.rq-list {
+  display: grid;
+  gap: 16px;
+  max-width: 52rem;
+}
+
+.rq {
+  display: grid;
+  gap: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(14px, 3vw, 22px);
+  scroll-margin-top: 96px;
+}
+
+.rq-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.rq-meta b {
+  font-family: var(--font-kai);
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.rq-figure {
+  justify-self: start;
+  font-family: var(--font-mono);
+  line-height: 1.3;
+  background: var(--code-bg);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+}
+
+.rq-code .astro-code {
+  margin: 0;
+}
+
+.rq-options {
+  display: grid;
+  gap: 6px;
+}
+
+.rq-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.rq-option:hover {
+  border-color: var(--ink-3);
+}
+
+.rq-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rq-option input:disabled {
+  cursor: default;
+}
+
+/* The answer-sheet bubble: an empty circle, filled in with pencil when chosen. */
+.rq-letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.rq-option input:checked ~ .rq-letter {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.rq-option input:focus-visible ~ .rq-letter {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+code.rq-text {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.rq-option.is-right {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.rq-option.is-right .rq-letter {
+  border-color: var(--ok);
+}
+
+.rq-option.is-wrong {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.rq-option.is-wrong .rq-text {
+  text-decoration: line-through;
+  text-decoration-color: var(--red);
+}
+
+.rq-explain {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--ok);
+  border-radius: var(--radius);
+}
+
+.rq-explain.is-wrong {
+  border-left-color: var(--red);
+}
+
+.rq-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 52rem;
+}
+
+.rq-dot {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1.5px solid var(--line-soft);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.rq-dot.is-done {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.rq-dot.is-right {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.rq-dot.is-wrong {
+  background: var(--red-soft);
+  border-color: var(--red);
+}
+
+.rq-dot.is-here {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ---------- search ---------- */
+
+.search {
+  display: grid;
+  gap: 14px;
+  max-width: 52rem;
+}
+
+.search-field {
+  display: grid;
+  gap: 6px;
+}
+
+.search-field span {
+  font-family: var(--font-kai);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.search-field input {
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 10px 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.search-field input:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.search-results > li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+
+.search-results small {
+  color: var(--ink-3);
+  margin-left: 6px;
+}
+
+.search-snippet {
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+
+.search-snippet mark {
+  background: var(--hl);
+  color: inherit;
+}
+
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+/* Grid columns must not grow to fit a wide child (a code block, a table): it scrolls inside instead. */
+.practice,
+.rq-list,
+.rq,
+.report,
+.exam-setup,
+.exam-result,
+.exam-score,
+.search {
+  grid-template-columns: minmax(0, 1fr);
 }

@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import SearchBox from '../../components/SearchBox.tsx';
+import { url } from '../../lib/url.ts';
+---
+
+<Base title="搜尋" description="搜尋教學、歷屆試題、程式識讀題目和參考頁面。" section="search">
+  <div class="page-head">
+    <h1>搜尋</h1>
+    <p>
+      在教學、題目、程式識讀和參考頁面裡找關鍵字。也可以直接看<a href={url('cheatsheet/')}>C++ 速查表</a>和<a href={url('exam-info/')}>考試資訊</a>。
+    </p>
+  </div>
+  <SearchBox client:only="react" indexUrl={url('search-index.json')} />
+</Base>

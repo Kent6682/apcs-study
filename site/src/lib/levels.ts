@@ -55,3 +55,31 @@ export function levelsFor(profile: Profile): Level[] {
 
 /** Grade a learner is assumed to hold before starting a level (A starts from 1). */
 export const gradeBefore = (id: LevelId): number => levelById(id).grade - 1;
+
+// Official grade tables (apcs.csie.ntnu.edu.tw, 成績說明, checked 2026-11-30).
+
+/** 程式實作: 300 points on the chosen booklet. */
+export function implGrade(level: LevelId, score: number): Grade | 1 {
+  const top = levelById(level).grade;
+  if (score >= 150) return top;
+  if (score >= 100 && level !== 'A') return (top - 1) as Grade;
+  return 1;
+}
+
+/** 程式識讀: 100 points. */
+export function readingGrade(score: number): Grade | 1 {
+  if (score >= 90) return 5;
+  if (score >= 70) return 4;
+  if (score >= 50) return 3;
+  if (score >= 30) return 2;
+  return 1;
+}
+
+/** What each grade says about the test taker, in the official words. */
+export const GRADE_MEANING: Record<number, string> = {
+  5: '具備基礎演算法程序運用能力',
+  4: '具備基礎資料結構運用能力',
+  3: '具備序列型資料結構運用能力',
+  2: '具備基礎程式設計能力',
+  1: '尚未具備基礎程式設計能力',
+};
