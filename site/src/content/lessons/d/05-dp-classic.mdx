@@ -13,6 +13,8 @@ import ex2 from './code/05-dp-classic-2.cpp?raw';
 import ex3 from './code/05-dp-classic-3.cpp?raw';
 import ex4 from './code/05-dp-classic-4.cpp?raw';
 import ex5 from './code/05-dp-classic-5.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/d05.ts';
 
 ## 0/1 背包
 
@@ -31,6 +33,8 @@ import ex5 from './code/05-dp-classic-5.cpp?raw';
 
 四件東西的（重量, 價值）是 (1, 1)、(3, 4)、(4, 5)、(5, 7)。拿重量 3 和 4 的兩件，剛好 7，價值 9。
 
+<Figure fig={fig.knapsack} />
+
 表格有 n × W 格，每格 O(1)，所以是 O(nW)。n = 100、W = 10⁵ 時是一千萬，沒有問題。
 
 ## 壓成一維：容量由大到小
@@ -42,6 +46,8 @@ import ex5 from './code/05-dp-classic-5.cpp?raw';
 關鍵是**容量由大到小**更新。更新 `dp[c]` 時要用的是「還沒放入這件東西」的 `dp[c - w]`。c 由大到小時，比 c 小的格子都還沒更新，用到的就是上一輪的值，每件東西只會被拿一次。
 
 反過來由小到大更新，`dp[c - w]` 可能已經放過這件東西了，等於同一件東西可以拿很多次。如果題目正好是「每件東西可以拿無限多次」（叫做**完全背包**），就要故意由小到大。
+
+<Figure fig={fig.direction} />
 
 ## 最長遞增子序列
 
@@ -67,6 +73,8 @@ tails 一定是遞增的，所以每讀一個數 x，就用二分搜找出第一
 <Playground client:visible stdin={"8\n10 9 2 5 3 7 101 18\n"} code={ex4} />
 
 最後 tails 的長度就是答案。注意 tails 本身**不一定**是一個真正的遞增子序列，它只是用來記錄「每種長度最小的結尾」。每個數做一次二分搜，總共 O(n log n)，n 到 20 萬也沒問題。
+
+<Figure fig={fig.lis} />
 
 題目要的是「非嚴格遞增」（可以相等）時，把 `lower_bound` 換成 `upper_bound`。
 

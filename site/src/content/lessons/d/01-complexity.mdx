@@ -12,6 +12,8 @@ import ex1 from './code/01-complexity-1.cpp?raw';
 import ex2 from './code/01-complexity-2.cpp?raw';
 import ex3 from './code/01-complexity-3.cpp?raw';
 import ex4 from './code/01-complexity-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/d01.ts';
 
 ## 寫之前先估計
 
@@ -56,6 +58,8 @@ import ex4 from './code/01-complexity-4.cpp?raw';
 | 10⁷ | O(n) | 一層迴圈、前綴和 |
 | 更大 | O(log n) 或 O(1) | 二分搜、公式 |
 
+<Figure fig={fig.growth} />
+
 APCS 的子題常常就是照這個表切的：小範圍用暴力解拿部分分數，大範圍才需要好方法。拿不到滿分時，先把暴力解寫對，分數就入袋了。
 
 ## 例子：最大連續和
@@ -76,6 +80,8 @@ O(n) 的方法一步一步看是這樣：
 
 到第 4 個數 4 的時候，前面那段的和是 −2，接上去只會變小，所以從 4 重新開始。最大的是 4 −1 2 1 這一段，總和 6。
 
+<Figure fig={fig.kadane} />
+
 ## 藏起來的成本
 
 有些寫法看起來只有一層迴圈，其實每一步都偷偷做了很多事：
@@ -83,6 +89,8 @@ O(n) 的方法一步一步看是這樣：
 <Playground client:visible stdin={"500000\n"} code={ex4} />
 
 `v.erase(v.begin())` 刪掉第一個之後，後面的元素全部要往前搬一格，一次就是 O(n)。放在迴圈裡，整支程式變成 O(n²)。改成用一個索引從頭往後走，或使用 `queue`，就是 O(n)。
+
+<Figure fig={fig.erase} />
 
 常見的藏起來的成本：
 

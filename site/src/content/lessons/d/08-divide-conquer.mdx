@@ -12,6 +12,8 @@ import ex1 from './code/08-divide-conquer-1.cpp?raw';
 import ex2 from './code/08-divide-conquer-2.cpp?raw';
 import ex3 from './code/08-divide-conquer-3.cpp?raw';
 import ex4 from './code/08-divide-conquer-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/d08.ts';
 
 ## 切成兩半，分別解決，再合併
 
@@ -31,7 +33,11 @@ import ex4 from './code/08-divide-conquer-4.cpp?raw';
 
 合併時，兩邊都已經排好，最小的一定在某一邊的最前面。每次比較兩邊最前面的數，拿比較小的那個，直到兩邊都拿完。合併 n 個數只要 O(n)。
 
+<Figure fig={fig.merge} />
+
 為什麼整體是 O(n log n)？每一層的合併加起來都是 n 個數，而每次切一半，一共只有大約 log₂n 層。
+
+<Figure fig={fig.mergeSort} />
 
 ## 逆序數對
 
@@ -55,6 +61,8 @@ import ex4 from './code/08-divide-conquer-4.cpp?raw';
 <Playground client:visible stdin={"2 100 1000\n3 1000000000000000000 1000000007\n"} code={ex3} />
 
 第一行是初級第 6 課算過的 2 的 100 次方最後三位，376。第二行的次方是 10¹⁸，也只遞迴大約 60 層。m 不超過大約 3 × 10⁹ 時，兩個餘數相乘不會超過 long long。
+
+<Figure fig={fig.power} />
 
 ## 常見錯誤
 

@@ -12,6 +12,8 @@ import ex1 from './code/07-graphs-1.cpp?raw';
 import ex2 from './code/07-graphs-2.cpp?raw';
 import ex3 from './code/07-graphs-3.cpp?raw';
 import ex4 from './code/07-graphs-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/d07.ts';
 
 ## 圖與鄰接串列
 
@@ -29,6 +31,8 @@ n 個點、m 條邊的圖，鄰接串列只佔 O(n + m) 的空間。點很多時
 
 6 號沒有連到任何點，距離是 −1。BFS 是 O(n + m)。
 
+<Figure fig={fig.bfs} />
+
 ## 有長度：Dijkstra
 
 邊有長度時，BFS 第一次走到的路線不一定最短。**Dijkstra** 的想法是：每次從「還沒確定的點」裡，挑出目前距離最小的那一個。它的距離不可能再被縮短了（其他路線都更長，邊的長度又不是負的），於是確定下來，再用它去更新鄰居。
@@ -38,6 +42,8 @@ n 個點、m 條邊的圖，鄰接串列只佔 O(n + m) 的空間。點很多時
 <Playground client:visible stdin={"5 6\n1 2 4\n1 3 1\n3 2 2\n2 4 5\n3 4 8\n4 5 3\n"} code={ex2} />
 
 1 到 2 直接走是 4，但經過 3 是 1 + 2 = 3，所以 2 的距離是 3。
+
+<Figure fig={fig.dijkstra} />
 
 - `priority_queue` 預設是大的先出來，加上 `greater<>` 才是小的先出來。裡面放（距離, 點），會先比距離。
 - 同一個點可能被放進去好幾次（每次發現更短的距離就放一次）。取出來時如果 `d > dist[u]`，代表這是過時的紀錄，直接跳過。
@@ -53,6 +59,8 @@ n 個點、m 條邊的圖，鄰接串列只佔 O(n + m) 的空間。點很多時
 - `indeg[u]` 是 u 還有幾門先修課沒修。等於 0 的現在就可以修，放進 queue。
 - 每修完一門 u，就把它後面的課的 `indeg` 減 1，減到 0 就放進 queue。
 - 如果最後排出來的課少於 n 門，代表有一圈課互相是對方的先修課，永遠排不出來。
+
+<Figure fig={fig.topo} />
 
 ## 常見錯誤
 

@@ -13,6 +13,8 @@ import ex2 from './code/03-prefix-sum-2.cpp?raw';
 import ex3 from './code/03-prefix-sum-3.cpp?raw';
 import ex4 from './code/03-prefix-sum-4.cpp?raw';
 import ex5 from './code/03-prefix-sum-5.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/d03.ts';
 
 ## 區間總和：先算好前綴和
 
@@ -29,6 +31,8 @@ P[r] − P[l − 1]
 <Playground client:visible stdin={"6 3\n3 1 4 1 5 9\n1 3\n2 5\n4 6\n"} code={ex1} />
 
 算前綴和是 O(n)，之後每次詢問只要 O(1)，總共 O(n + q)。讓索引從 1 開始、`P[0] = 0`，就不用特別處理 l = 1 的情況。
+
+<Figure fig={fig.prefix} />
 
 ## 二維前綴和
 
@@ -50,6 +54,8 @@ S[r2][c2] − S[r1 − 1][c2] − S[r2][c1 − 1] + S[r1 − 1][c1 − 1]
 
 <Playground client:visible stdin={"3 4 2\n1 2 3 4\n5 6 7 8\n9 10 11 12\n1 1 2 2\n2 2 3 4\n"} code={ex2} />
 
+<Figure fig={fig.prefix2d} />
+
 ## 差分：很多次區間加值
 
 反過來的問題：q 次操作「第 l 天到第 r 天，每天都加 v」，最後問每一天的值。
@@ -59,6 +65,8 @@ S[r2][c2] − S[r1 − 1][c2] − S[r2][c1 − 1] + S[r1 − 1][c1 − 1]
 <Playground client:visible stdin={"7 3\n2 5 10\n4 7 3\n1 1 6\n"} code={ex3} />
 
 做前綴和時，第 l 天開始加上 v，到第 r + 1 天又被減回來，剛好只影響第 l 到第 r 天。每次操作 O(1)，最後還原 O(n)。
+
+<Figure fig={fig.diff} />
 
 差分陣列要開到 n + 2，因為 r 是 n 時會用到 `D[n + 1]`。
 

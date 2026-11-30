@@ -12,6 +12,8 @@ import ex1 from './code/06-trees-1.cpp?raw';
 import ex2 from './code/06-trees-2.cpp?raw';
 import ex3 from './code/06-trees-3.cpp?raw';
 import ex4 from './code/06-trees-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/d06.ts';
 
 ## 一般的樹
 
@@ -43,6 +45,8 @@ import ex4 from './code/06-trees-4.cpp?raw';
 
 很多樹的問題都是這個模式：**先遞迴算好每個子節點，再用子節點的答案算出自己的答案**。
 
+<Figure fig={fig.sizes} />
+
 ## 樹的直徑
 
 樹上距離最遠的兩個點之間的距離，叫做**直徑**。有一個漂亮的方法：
@@ -54,6 +58,8 @@ import ex4 from './code/06-trees-4.cpp?raw';
 <Playground client:visible stdin={"7\n2 1\n1 3\n4 2\n2 5\n6 3\n6 7\n"} code={ex2} />
 
 從 1 出發最遠的是 7；從 7 出發最遠的是 4（或 5），距離 5：7 → 6 → 3 → 1 → 2 → 4。
+
+<Figure fig={fig.diameter} />
 
 為什麼第一步找到的 a 一定是直徑的一端？直覺上，離任意點最遠的點，一定在樹的「最外圍」，也就是某條最長路徑的端點。這兩次搜尋都是 O(n)，所以求直徑只要 O(n)。邊有長度時，把 BFS 的「多 1 步」換成「加上邊長」就好。
 
@@ -69,6 +75,8 @@ import ex4 from './code/06-trees-4.cpp?raw';
 <Playground client:visible stdin={"7\n2 1\n1 3\n4 2\n2 5\n6 3\n6 7\n"} code={ex3} />
 
 答案是根的兩種狀態取大的。這裡最多可以邀請 4 人，例如 4、5、3、7。樹上 DP 的狀態通常就是「以 u 為根的子樹」，加上 u 自己的某種選擇。
+
+<Figure fig={fig.party} />
 
 ## 遞迴太深的問題
 

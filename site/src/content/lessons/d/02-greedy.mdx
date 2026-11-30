@@ -12,6 +12,8 @@ import ex1 from './code/02-greedy-1.cpp?raw';
 import ex2 from './code/02-greedy-2.cpp?raw';
 import ex3 from './code/02-greedy-3.cpp?raw';
 import ex4 from './code/02-greedy-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/d02.ts';
 
 ## 每一步都選眼前最好的
 
@@ -27,6 +29,8 @@ import ex4 from './code/02-greedy-4.cpp?raw';
 
 <Playground client:visible stdin={"11\n1 4\n3 5\n0 6\n5 7\n3 9\n5 9\n6 10\n8 11\n8 12\n2 14\n12 16\n"} code={ex1} />
 
+<Figure fig={fig.activities} />
+
 為什麼對？最早結束的活動，留給後面的時間最多。假設某個最好的安排沒有選它，而是選了另一個活動當第一個，把那個活動換成「最早結束的」：結束得更早，不會和後面的活動衝突，參加的數量也不變。所以一定有一個最好的安排是以它開頭的，選它不會吃虧。
 
 這種「把最好的答案換成貪心的選擇，也不會變差」的論證，叫做**交換論證**，是確認貪心正確的主要方法。
@@ -39,6 +43,8 @@ n 個人在同一個櫃台排隊，每個人要辦的時間不同。怎麼安排
 
 每個人的等待時間，是排在他前面的所有人辦事時間的總和。排在第一個的人，他的辦事時間會讓後面每個人都多等一次。所以**辦得快的先辦**：把短的時間放在前面，被重複計算的就是小的數。
 
+<Figure fig={fig.waiting} />
+
 ## 貪心不一定對：找零錢
 
 用最少的硬幣湊出某個金額。台灣的硬幣是 1、5、10、50 元，每次拿最大、還拿得起的硬幣，一定是最少的。但如果硬幣是 1、3、4 元：
@@ -46,6 +52,8 @@ n 個人在同一個櫃台排隊，每個人要辦的時間不同。怎麼安排
 <Playground client:visible stdin={"6\n"} code={ex3} />
 
 湊 6 元時，貪心先拿 4 元，剩下 2 元只能用兩個 1 元，一共 3 枚；但兩個 3 元只要 2 枚。這個問題的正確解法是下一課開始的**動態規劃**。
+
+<Figure fig={fig.coins} />
 
 ## 怎麼確定貪心是對的
 

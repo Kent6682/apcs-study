@@ -12,6 +12,8 @@ import ex1 from './code/09-dsu-heap-1.cpp?raw';
 import ex2 from './code/09-dsu-heap-2.cpp?raw';
 import ex3 from './code/09-dsu-heap-3.cpp?raw';
 import ex4 from './code/09-dsu-heap-4.cpp?raw';
+import Figure from '../../../components/figures/Figure.astro';
+import * as fig from '../../../data/figures/d09.ts';
 
 ## 優先佇列：隨時取出最大的
 
@@ -40,6 +42,8 @@ import ex4 from './code/09-dsu-heap-4.cpp?raw';
 
 每次 O(log n)，一共合併 n − 1 次，全部 O(n log n)。
 
+<Figure fig={fig.piles} />
+
 ## 並查集：誰和誰同一組
 
 一開始每個人自己一組。接著不斷有「a 和 b 的組合併」和「a 和 b 是不是同一組」兩種操作。
@@ -54,6 +58,8 @@ import ex4 from './code/09-dsu-heap-4.cpp?raw';
 
 一開始 1 和 4 不同組；把 2 和 3 合併後，{1, 2} 和 {3, 4} 變成同一組，1 和 4 就同組了。路徑壓縮加上「小接大」，每次操作幾乎是 O(1)。
 
+<Figure fig={fig.dsu} />
+
 ## 最小生成樹
 
 n 個城市，有 m 條可以修的道路，每條有造價。要修一些道路，讓所有城市都連通，總造價最少是多少？這叫做**最小生成樹**。
@@ -65,6 +71,8 @@ n 個城市，有 m 條可以修的道路，每條有造價。要修一些道路
 3. 修了 n − 1 條路就完成了；修不到 n − 1 條，代表無法全部連通。
 
 排序 O(m log m)，並查集幾乎 O(1)，n、m 到 20 萬都沒問題。這一課的練習題就是它。
+
+<Figure fig={fig.kruskal} />
 
 ## 常見錯誤
 
