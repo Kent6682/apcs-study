@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2021-09-2.ts';
+
 照題目的規則一回合一回合模擬。棋盤最多一萬格，魔王最多 500 個，每個魔王最多走一百步左右就會離開或被炸掉，計算量很小。要注意的是每個回合裡事情發生的**順序**。
 
 ## 資料
@@ -35,6 +38,10 @@ for (int i : blown) {
     bomb[r[i]][c[i]] = false;                               // 再一起清掉
 }
 ```
+
+兩個範例都沒有這種情況，下面用一個自己編的小例子（1 列 6 格、3 個魔王）把三個步驟走一遍。
+
+<Figure fig={fig.rounds} />
 
 ## 不會動的魔王
 

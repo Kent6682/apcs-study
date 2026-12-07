@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2023-10-3.ts';
+
 這是一題「在網格裡找最大的連通塊」。和一般題目不同的地方，是兩格相不相連要看水管的開口。
 
 ## 開口的表示法
@@ -40,6 +43,10 @@ bool opens(char pipe, int d) {
 3. 看它的四個方向。如果鄰居在地圖內、還沒走過、而且兩邊的開口對得上，就標記並放進佇列。
 
 佇列空了的時候，數到的數量就是這個連通塊的大小。所有連通塊裡取最大的。
+
+用範例 2 走一遍：
+
+<Figure fig={fig.pipes} />
 
 每一格只會進佇列一次，所以整體的計算量和格子數成正比，最多 25 萬格。
 

@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2016-03-4.ts';
+
 ## 把族譜看成樹
 
 每個人記下自己有哪些小孩：`children[a]` 是一個 `vector`，讀到一行 `a b` 就把 `b` 加進去。
@@ -53,6 +56,10 @@ int depth(int v) {
 - `depth(3)`：兩個小孩都是 2，路長 4；回傳 2
 
 最大的是 4。
+
+下面是範例一的遞迴過程，每個人都等小孩算完才算自己：
+
+<Figure fig={fig.longest} />
 
 ## 計算量
 

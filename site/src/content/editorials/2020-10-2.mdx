@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2020-10-2.ts';
+
 照題目一天一天模擬。地圖最大 50 × 50，最多 50 天，計算量很小。要小心的是「同時」這兩個字。
 
 ## 同時遷移
@@ -35,6 +38,10 @@ for (int d = 0; d < 4; d++) {
     change[r][c] += moving;
 }
 ```
+
+下面是範例 2 的兩天，左邊的 `people` 要等所有城市都算完才改。
+
+<Figure fig={fig.migrate} />
 
 ## 空地
 

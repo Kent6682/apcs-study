@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2021-11-4.ts';
+
 ## 把問題畫成圖
 
 每個人是一個點，「`x` 和 `y` 不同組」是一條連接 `x` 和 `y` 的邊。一堆邊有沒有矛盾，就是問：能不能把每個點塗成兩種顏色之一，讓每條邊的兩端顏色不同。能這樣塗的圖叫做**二分圖**。
@@ -44,6 +47,10 @@ int want = flip[u] ^ e.second;   // e.second 是 1 表示兩端要不一樣
 if (flip[v] == -1) flip[v] = want;
 else if (flip[v] != want) bad = true;
 ```
+
+下面是範例二：先把名單塗一次色，再一位一位檢查調查員。
+
+<Figure fig={fig.blocks} />
 
 ## 小圖的編號
 

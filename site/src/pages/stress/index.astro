@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import StressTester from '../../components/StressTester.tsx';
+import Playground from '../../components/Playground.tsx';
+import gen from '../../partials/stress/gen.cpp?raw';
+import brute from '../../partials/stress/brute.cpp?raw';
+import sol from '../../partials/stress/sol.cpp?raw';
+import inExam from '../../partials/stress/in-exam.cpp?raw';
+import { url } from '../../lib/url.ts';
+---
+
+<Base title="對拍練習" description="寫一個暴力解和一個隨機測資產生器，拿來和你的解比對，自動找出讓你的解答錯的輸入。" section="problems">
+  <div class="page-head">
+    <h1>對拍練習</h1>
+    <p>考場上看不到評分結果，程式對不對要自己測。對拍是最有效的方法：寫一個慢但一定對的暴力解，用隨機產生的小測資和你的解比對，答案不一樣就停下來，把那組輸入交給你。</p>
+  </div>
+
+  <div class="prose">
+    <h2>怎麼用</h2>
+    <ol>
+      <li><b>產生測資</b>：從 <code>cin</code> 讀進一個整數 seed，用 <code>mt19937 rng(seed)</code> 產生一組隨機輸入。範圍先設小一點（例如 n 在 1 到 6 之間），找到的反例才看得懂。</li>
+      <li><b>暴力解</b>：最直接的寫法，枚舉所有可能也沒關係，只要一定對。</li>
+      <li><b>你的解</b>：要檢查的那一份。</li>
+    </ol>
+    <p>按「開始對拍」，每一輪換一個 seed，三個程式依序執行，比較暴力解和你的解的輸出。下面先放了一個例子：最大連續和，「你的解」藏了一個錯，直接按開始就能看到它被抓出來。</p>
+  </div>
+
+  <StressTester client:only="react" defaults={{ gen, brute, sol }} />
+
+  <div class="prose stress-after">
+    <h2>注意</h2>
+    <ul>
+      <li>三個程式的輸入輸出都要用 <code>cin</code>、<code>cout</code>。<code>scanf</code>、<code>printf</code> 接不到，會先擋下來。</li>
+      <li>不要呼叫 <code>exit</code>，從 <code>main</code> 用 <code>return</code> 結束。</li>
+      <li>每一輪是一次新的執行，全域變數都會重新開始，和評分時一樣。</li>
+      <li>每一輪都會把程式送到線上編譯服務執行，一輪大約一秒。不要放個人資料。</li>
+    </ul>
+
+    <h2>考場上怎麼對拍</h2>
+    <p>考場沒有這個工具，但同樣的想法可以寫在一支程式裡：把暴力解和快速解寫成兩個函式，用迴圈產生很多組隨機的小輸入，比較兩個函式的答案，印出第一組不一樣的。寫這支程式大約十分鐘，適合用在你不確定的那一題，例如貪心的做法、邊界很多的模擬。</p>
+    <Playground client:visible code={inExam} />
+    <p>找到反例之後，把它當成輸入，追你的快速解哪一步錯了。修好再跑一次，直到上千輪都一樣，再把快速解搬回正式的程式上傳。更多考場上的作答方式在<a href={url('strategy/')}>考場策略</a>。</p>
+  </div>
+</Base>

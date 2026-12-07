@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2017-03-3.ts';
+
 ## 找出走法的規律
 
 以第一步往左為例，把每一段直線走了幾步寫下來：
@@ -15,6 +18,10 @@
 - **步數**：1、1、2、2、3、3、……每個步數用兩次，然後加 1。
 
 第一步是其他方向時，步數的規律完全一樣，只是方向從別的地方開始轉。
+
+下面是 5 × 5 的表格、第一步往左的走法，一次看一整段直線：
+
+<Figure fig={fig.tornado} />
 
 ## 方向用編號表示
 

@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2018-06-4.ts';
+
 ## 直接數
 
 用兩層迴圈檢查每一對 `i < j`，`a[i] > a[j]` 就加 1。一共有大約 `n²/2` 對，`n` 是 10 萬時是 50 億對，太慢。這個做法只能拿第 1 子題。
@@ -35,6 +38,10 @@ else { count += mid - i; tmp[k++] = a[j++]; }
 上面的過程，剛好就是把兩個排好的半邊**合併**成一個排好的數列。而「先把左右兩半各自排好」正是遞迴呼叫順便做的事。
 
 所以整個演算法就是合併排序，只多了一行 `count += mid - i`。函式 `sortCount(lo, hi)` 做兩件事：把這一段排好，並回傳這一段裡的反序對數。
+
+下面用範例一走一次，看合併時 count 怎麼增加：
+
+<Figure fig={fig.inversions} />
 
 ## 相等的數
 

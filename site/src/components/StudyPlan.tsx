@@ -165,6 +165,8 @@ export default function StudyPlan({ lessons, problems, path, links }: Props) {
 
           <h3>這一週{weekDone ? '：完成了' : ''}</h3>
           <div className="route-cols">
+            <div>
+            <h4>讀這幾課</h4>
             {weekLessons.length === 0 ? (
               <p className="route-empty">路線上的課都讀完了。</p>
             ) : (
@@ -177,6 +179,9 @@ export default function StudyPlan({ lessons, problems, path, links }: Props) {
               ))}
             </ol>
             )}
+            </div>
+            <div>
+            <h4>做這幾題</h4>
             {weekProblems.length === 0 ? (
               <p className="route-empty">路線上的題目都解出來了。</p>
             ) : (
@@ -189,6 +194,7 @@ export default function StudyPlan({ lessons, problems, path, links }: Props) {
               ))}
             </ol>
             )}
+            </div>
           </div>
           {weekDone && <p className="plan-note">這一週的份量做完了。多出來的時間可以往下做，或做每日複習。下週一會排出新的清單。</p>}
         </div>

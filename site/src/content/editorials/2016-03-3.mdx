@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2016-03-3.ts';
+
 ## 一格一格標記
 
 座標小的時候，可以開一個陣列 `covered`，第 `i` 格代表數線上 `i` 到 `i + 1` 這一小段。每條線段 `(L, R)` 把第 `L` 到 `R − 1` 格標成 true，最後數有幾格是 true。重疊的地方只是被重複標記，不會多算。
@@ -36,6 +39,10 @@ curR = R;
 ```cpp
 total += curR - curL;
 ```
+
+用範例 1 從排序開始走一遍：
+
+<Figure fig={fig.merge} />
 
 ## 完整的樣子
 

@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2022-10-3.ts';
+
 ## 紙上的數字是怎麼排的
 
 探險隊的記錄方式是：走進石室先寫編號，然後由左到右把每條分支走完。這種順序叫做**前序走訪**。
@@ -28,6 +31,10 @@ void explore(int parent) {
 - 讀到編號：這是一個石室。它和上一個石室 `parent` 直接相連，把編號差加進答案。接著看它有幾條分支，每一條都交給 `explore` 去讀，並把自己的編號傳下去當成 `parent`。
 
 主程式只要呼叫一次 `explore(0)`。入口的石室沒有上一個石室，用 0 表示（真正的編號至少是 1，不會混淆），所以要加上 `parent != 0` 的判斷。
+
+用範例 3 走一遍，每讀一個數字是一步：
+
+<Figure fig={fig.explore} />
 
 ## 不用建樹，也不用存數字
 

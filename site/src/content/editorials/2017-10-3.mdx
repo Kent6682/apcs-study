@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2017-10-3.ts';
+
 ## 把樹存起來
 
 第 `i` 行給的是節點 `i` 的子節點，所以用 `children[i]`（一個 `vector`）把它們存起來。每個節點的子節點數量不固定，用 `vector<vector<int>>` 最方便。
@@ -28,6 +31,10 @@ int height(int v) {
 `h` 一開始是 0。如果 `v` 沒有子節點，迴圈不會執行，回傳 0，正好是葉節點的高度。有子節點的話，每個子節點的「高度 + 1」取最大。
 
 算出 `v` 的高度後，順手加進 `total`。從根呼叫一次 `height(root)`，每個節點都會被走到剛好一次，`total` 就是所有節點的高度總和。
+
+用範例 1 走一遍，從找根開始：
+
+<Figure fig={fig.heights} />
 
 ## 為什麼要從根開始
 

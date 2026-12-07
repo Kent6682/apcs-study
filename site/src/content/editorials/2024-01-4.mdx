@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2024-01-4.ts';
+
 ## 合併之後的值是固定的
 
 不管用什麼順序合併，第 `i` 到第 `j` 個數最後合成的那一個數，一定是它們的總和。合併順序影響的只有花費。
@@ -42,6 +45,10 @@ for (int len = 2; len <= n; len++)
 ## 一段的總和
 
 用前綴和：`pre[k] - pre[i - 1]` 是第 `i` 到第 `k` 個數的和。數字可能是負的，但前綴和的算法不受影響。
+
+下面用範例一 `4 1 2` 由短到長填表：
+
+<Figure fig={fig.intervals} />
 
 ## 計算量
 

@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2020-01-3.ts';
+
 ## 一棵樹什麼時候能砍
 
 一棵樹能不能砍，只和它**左邊最近的還沒砍的樹**、**右邊最近的還沒砍的樹**有關。如果某一邊已經沒有樹，就看林場的邊界（左邊是 0，右邊是 `L`）。
@@ -48,6 +51,10 @@ for (int i = 0; i < n; i++) {
     }
 }
 ```
+
+範例 1 裡堆疊最多只放著一棵樹，看不到 `while` 連續砍好幾棵的情形，下面改用一個自己編的例子：
+
+<Figure fig={fig.cutting} />
 
 ## 為什麼不會漏掉
 

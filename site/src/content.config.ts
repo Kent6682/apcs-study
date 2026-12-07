@@ -40,7 +40,7 @@ const problems = defineCollection({
 });
 
 const editorials = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/editorials' }),
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/editorials' }),
   schema: z.object({}),
 });
 

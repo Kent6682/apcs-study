@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2018-10-3.ts';
+
 ## 編碼的規則就是遞迴
 
 一塊正方形的編碼是這三種之一：
@@ -52,6 +55,10 @@ int count(int size) {
 4. 第三塊：`count(2)` 讀到 `0`，回傳 0。
 5. 第四塊：`count(2)` 讀到 `1`，回傳 4。
 6. 合計 4 + 1 + 0 + 4 = 9。
+
+下面一次一步，看每次呼叫讀到哪個字元、`pos` 停在哪裡：
+
+<Figure fig={fig.dfCount} />
 
 ## 不要只數字串裡的 1
 

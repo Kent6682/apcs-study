@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2020-07-4.ts';
+
 ## 每個位置分開算
 
 兩條序列的距離是「一個位置一個位置比，不同就加 1」。第 1 個位置填什麼，完全不影響第 2 個位置的距離。
@@ -46,6 +49,10 @@ cost[v][c] += min(cost[u][c], cheapest + 1);
 ## 一個位置的答案
 
 最原始的病毒沒有來源，它填什麼都不用付錢。所以這個位置的答案是 `cost[根]` 四個值裡最小的。
+
+範例二只有一個位置，整棵樹的計算如下：
+
+<Figure fig={fig.cost} />
 
 ## 計算量
 

@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2023-06-2.ts';
+
 照題目的定義直接算就可以：對每一個位置，把距離夠近的格子加起來，檢查餘數。
 
 ## 距離不超過 x 的格子長什麼樣子
@@ -36,6 +39,10 @@ for (int r = i - x; r <= i + x; r++)
 - **距離**：少了這一行就變成加整個正方形。
 
 (i, j) 自己的距離是 0，會被算進去。
+
+下面用範例 2 逐一檢查 9 個位置，藍色是菱形落在矩陣裡、要加起來的格子。
+
+<Figure fig={fig.diamond} />
 
 ## 判斷和輸出
 

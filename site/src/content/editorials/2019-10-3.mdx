@@ -1,6 +1,9 @@
 ---
 ---
 
+import Figure from '../../components/figures/Figure.astro';
+import * as fig from '../../data/figures/past/2019-10-3.ts';
+
 ## 一次操作之後停在哪
 
 把規則整理成一句話：機器人在格子 `at`，選一個方向走到格子 `to`（`at − L` 或 `at + R`），然後被送到 `S[to]`，停在那裡。
@@ -40,6 +43,10 @@ while (!q.empty()) {
 ```
 
 BFS 是照「次數由小到大」的順序處理格子的，所以每一格第一次被到達時，用的就是最少的次數，之後不用再更新。
+
+用範例 1 走一遍：
+
+<Figure fig={fig.teleport} />
 
 ## 記的是停下來的格子
 
