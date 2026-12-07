@@ -22,9 +22,15 @@ interface Props {
   onNext: () => void;
   onReset: () => void;
   children: ReactNode;
+  /** Shown instead of the note, e.g. a question to answer before going on. */
+  ask?: ReactNode;
+  /** Extra controls at the end of the button row. */
+  tools?: ReactNode;
+  /** 下一步 waits, e.g. for an answer. */
+  hold?: boolean;
 }
 
-export default function FigFrame({ caption, note, k, n, onPrev, onNext, onReset, children }: Props) {
+export default function FigFrame({ caption, note, k, n, onPrev, onNext, onReset, children, ask, tools, hold }: Props) {
   return (
     <figure className="fig">
       <figcaption className="fig-cap">
@@ -33,22 +39,25 @@ export default function FigFrame({ caption, note, k, n, onPrev, onNext, onReset,
       </figcaption>
       <div className="fig-body">
         <div className="fig-view">{children}</div>
-        {note ? (
+        {ask ? (
+          <div className="fig-ask">{ask}</div>
+        ) : note ? (
           <p className="fig-note" aria-live="polite">
             {note}
           </p>
         ) : null}
         {n > 1 ? (
           <div className="fig-ctl">
-            <button type="button" className="btn fig-btn" onClick={onPrev} disabled={k === 0}>
+            <button type="button" className="btn fig-btn" onClick={onPrev} disabled={k === 0 || hold}>
               上一步
             </button>
-            <button type="button" className="btn btn-primary fig-btn" onClick={onNext} disabled={k === n - 1}>
+            <button type="button" className="btn btn-primary fig-btn" onClick={onNext} disabled={k === n - 1 || hold}>
               下一步
             </button>
             <button type="button" className="btn-quiet fig-btn" onClick={onReset} disabled={k === 0}>
               重來
             </button>
+            {tools}
             <span className="fig-pos">
               第 {k + 1} / {n} 步
             </span>

@@ -1866,6 +1866,78 @@ code.rq-text {
   color: var(--ink-2);
 }
 
+/* 猜猜看: the question asked before a value is shown */
+
+.fig-guess.is-on {
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration-style: solid;
+}
+
+.fig-ask {
+  border-left: 4px solid var(--blue);
+  padding: 6px 0 6px 12px;
+}
+
+.fig-guess-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-family: var(--font-kai);
+  font-size: 1.04rem;
+}
+
+.fig-guess-form label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.fig-guess-form input {
+  width: 7em;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  padding: 3px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.fig-guess-error {
+  flex-basis: 100%;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--red);
+}
+
+.tv.is-ask,
+.tv-cell.is-ask {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+/* lesson quiz */
+
+.lesson-quiz {
+  margin-top: 2.4em;
+}
+
+.quiz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 1em;
+}
+
+.quiz-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
 /* code tracer */
 
 .trace {
@@ -2326,4 +2398,245 @@ code.rq-text {
 .exam-score,
 .search {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- 讀書計畫 (home) ---------- */
+
+.plan {
+  display: grid;
+  gap: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px clamp(16px, 3vw, 28px) 20px;
+}
+
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.plan-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.plan-pick select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+  max-width: 100%;
+}
+
+/* The countdown is written like a date on the corner of an exam paper. */
+.plan-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  font-family: var(--font-kai);
+  font-size: 1.2rem;
+}
+
+.plan-count b {
+  font-family: var(--font-mono);
+  font-size: 2.6rem;
+  line-height: 1;
+  padding: 0 4px;
+  background: linear-gradient(transparent 58%, var(--hl) 58%);
+}
+
+.plan-count span {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+
+.plan-body {
+  display: grid;
+  gap: 12px;
+}
+
+.plan-body h3 {
+  margin-top: 6px;
+}
+
+.plan-body .route-cols {
+  padding: 0;
+}
+
+.plan-pace {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.plan-pace p {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  padding: 6px 14px;
+}
+
+.plan-pace b {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+}
+
+.plan-note {
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+
+.plan-checklist {
+  margin: 0;
+  padding-left: 1.3em;
+  display: grid;
+  gap: 6px;
+}
+
+/* ---------- activity calendar (progress) ---------- */
+
+.cal {
+  display: grid;
+  gap: 8px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: 1.4em repeat(20, 12px);
+  grid-template-rows: repeat(7, 12px);
+  gap: 3px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.cal-wd {
+  grid-column: 1;
+  font-size: 0.7rem;
+  line-height: 12px;
+  color: var(--ink-3);
+}
+
+.cal-day {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
+}
+
+.cal-day.l1 {
+  background: color-mix(in srgb, var(--blue) 25%, var(--surface));
+}
+
+.cal-day.l2 {
+  background: color-mix(in srgb, var(--blue) 50%, var(--surface));
+}
+
+.cal-day.l3 {
+  background: color-mix(in srgb, var(--blue) 75%, var(--surface));
+}
+
+.cal-day.l4 {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.cal-day.is-future {
+  visibility: hidden;
+}
+
+.cal-day.is-today {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.cal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+
+/* ---------- 分級測驗 ---------- */
+
+.placement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 52rem;
+  scroll-margin-top: 16px;
+}
+
+.placement h2 .tab {
+  margin-right: 8px;
+}
+
+.placement-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.placement-steps li {
+  padding: 3px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink-3);
+}
+
+.placement-steps li.is-done {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.placement-steps li.is-now {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--hl);
+  font-weight: 700;
+}
+
+.placement-verdict {
+  font-family: var(--font-kai);
+  font-size: 1.35rem;
+}
+
+.placement-verdict b {
+  background: linear-gradient(transparent 58%, var(--hl) 58%);
+  padding: 0 2px;
+}
+
+.placement-apply {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.notice.is-ok {
+  border-left-color: var(--ok);
 }

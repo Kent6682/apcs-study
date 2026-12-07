@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import ReviewQueue from '../../components/ReviewQueue.tsx';
+import { READING_TYPES } from '../../data/reading.ts';
+import { sortedProblems } from '../../lib/content.ts';
+import { problemUrl, url } from '../../lib/url.ts';
+
+const problems = Object.fromEntries((await sortedProblems()).map((p) => [p.id, { title: p.data.title, href: problemUrl(p.id) }]));
+---
+
+<Base title="每日複習" description="答錯的程式識讀題和課後小測驗，隔 1、3、7、14 天再考一次。" section="review">
+  <div class="page-head">
+    <h1>每日複習</h1>
+    <p>答錯的程式識讀題和課後小測驗會在隔天回到這裡。答對了就隔更久再出現（3 天、7 天、14 天），連續答對四次就不再出現；答錯了從隔天重新開始。隔一段時間再練一次，比一次練很多更不容易忘。</p>
+  </div>
+  <ReviewQueue client:only="react" readingUrl={url('reading-data.json')} quizUrl={url('quiz-data.json')} problems={problems} readingTypeNames={READING_TYPES} notebookHref={url('progress/#r-notebook')} />
+</Base>

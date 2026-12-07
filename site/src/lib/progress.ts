@@ -44,19 +44,91 @@ export interface ExamRecord {
   grade: number;
 }
 
+/**
+ * A single-choice question (程式識讀 "r…" or lesson quiz "q-…") that was
+ * answered wrong. It comes back after 1 day; each right answer on time moves it
+ * to the next interval (3, 7, 14 days), and the last one takes it out.
+ */
+export interface CardItem {
+  step: number;
+  due: number;
+  since: number;
+}
+
+/** The placement test: the first level not passed (null: all passed), and when. */
+export interface PlacementRecord {
+  at: number;
+  level: LevelId | null;
+  /** Right answers per level taken (the test stops at the first level not passed). */
+  scores: Partial<Record<LevelId, { right: number; total: number }>>;
+}
+
 export interface Progress {
   v: 1;
   profile?: Profile;
-  lessons: Record<string, { doneAt: number }>;
+  /** `known`: marked as already known by the placement test or the quick tour. */
+  lessons: Record<string, { doneAt: number; known?: boolean }>;
   problems: Record<string, ProblemRecord>;
   reviews?: Record<string, ReviewItem>;
   reading?: Record<string, ReadingRecord>;
+  quiz?: Record<string, ReadingRecord>;
+  cards?: Record<string, CardItem>;
+  /** Things done per local day ("YYYY-MM-DD"), for the activity calendar. */
+  activity?: Record<string, number>;
+  placement?: PlacementRecord;
+  /** The exam the study plan counts down to ("YYYY-MM-DD"). */
+  examDate?: string;
   exams?: ExamRecord[];
 }
 
 const DAY = 24 * 60 * 60 * 1000;
 export const FIRST_REDO_DAYS = 3;
 export const SECOND_REDO_DAYS = 7;
+/** Days until a missed question comes back, step by step. */
+export const CARD_DAYS = [1, 3, 7, 14];
+
+/** Local date as "YYYY-MM-DD". */
+export function dayKey(t: number): string {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** The start of the local day `t` falls in: a card is due for the whole of its day. */
+const startOfDay = (t: number) => {
+  const d = new Date(t);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+};
+
+function bump(p: Progress, now: number): Record<string, number> {
+  const k = dayKey(now);
+  return { ...(p.activity ?? {}), [k]: (p.activity?.[k] ?? 0) + 1 };
+}
+
+/** The new state of a question's review card after an answer. */
+function nextCard(prev: CardItem | undefined, right: boolean, now: number): CardItem | undefined {
+  if (!right) return { step: 0, due: startOfDay(now) + CARD_DAYS[0] * DAY, since: prev?.since ?? now };
+  if (!prev) return undefined;
+  if (now < prev.due) return prev; // answered early: the schedule stays
+  const step = prev.step + 1;
+  return step >= CARD_DAYS.length ? undefined : { ...prev, step, due: startOfDay(now) + CARD_DAYS[step] * DAY };
+}
+
+function withCard(p: Progress, key: string, right: boolean, now: number): Record<string, CardItem> {
+  const cards = { ...(p.cards ?? {}) };
+  const next = nextCard(cards[key], right, now);
+  if (next) cards[key] = next;
+  else delete cards[key];
+  return cards;
+}
+
+/** Review cards due today or earlier. */
+export function dueCards(p: Progress, now = Date.now()): string[] {
+  return Object.entries(p.cards ?? {})
+    .filter(([, c]) => c.due <= now)
+    .sort((a, b) => a[1].due - b[1].due)
+    .map(([k]) => k);
+}
 
 const KEY = 'apcs:progress';
 const EMPTY: Progress = { v: 1, lessons: {}, problems: {} };
@@ -132,12 +204,42 @@ export function setProfile(profile: Profile): void {
   save({ ...cache, profile });
 }
 
+export function setExamDate(date: string | null): void {
+  fresh();
+  const { examDate: _, ...rest } = cache;
+  save(date ? { ...rest, examDate: date } : rest);
+}
+
 export function setLessonDone(id: string, done: boolean): void {
   fresh();
   const lessons = { ...cache.lessons };
-  if (done) lessons[id] = { doneAt: Date.now() };
+  const now = Date.now();
+  if (done) lessons[id] = { doneAt: now };
   else delete lessons[id];
+  save({ ...cache, lessons, ...(done ? { activity: bump(cache, now) } : {}) });
+}
+
+/** Lessons the learner already knows (placement test, quick tour): marked done without changing ones already done. */
+export function markLessonsKnown(ids: string[]): void {
+  fresh();
+  const now = Date.now();
+  const lessons = { ...cache.lessons };
+  for (const id of ids) if (!lessons[id]) lessons[id] = { doneAt: now, known: true };
   save({ ...cache, lessons });
+}
+
+export function recordPlacement(rec: PlacementRecord): void {
+  fresh();
+  save({ ...cache, placement: rec, activity: bump(cache, rec.at) });
+}
+
+/** A lesson-quiz answer. A wrong one goes into the review queue. */
+export function recordQuiz(id: string, right: boolean): void {
+  fresh();
+  const now = Date.now();
+  const prev = cache.quiz?.[id];
+  const rec: ReadingRecord = { right: (prev?.right ?? 0) + (right ? 1 : 0), wrong: (prev?.wrong ?? 0) + (right ? 0 : 1), lastRight: right, lastAt: now };
+  save({ ...cache, quiz: { ...(cache.quiz ?? {}), [id]: rec }, cards: withCard(cache, `q:${id}`, right, now), activity: bump(cache, now) });
 }
 
 export function recordSubmission(id: string, score: number): void {
@@ -163,7 +265,7 @@ export function recordSubmission(id: string, score: number): void {
     if (item.step === 0) reviews[id] = { ...item, step: 1, due: now + SECOND_REDO_DAYS * DAY };
     else delete reviews[id];
   }
-  save({ ...cache, problems: { ...cache.problems, [id]: rec }, reviews });
+  save({ ...cache, problems: { ...cache.problems, [id]: rec }, reviews, activity: bump(cache, now) });
 }
 
 /** The editorial of a problem that is not solved yet was opened: it goes into the notebook. */
@@ -183,16 +285,26 @@ export function removeReview(id: string): void {
   save({ ...cache, reviews });
 }
 
+/** A 程式識讀 answer (practice, mock exam or review). A wrong one goes into the review queue. */
 export function recordReading(id: string, right: boolean): void {
   fresh();
+  const now = Date.now();
   const prev = cache.reading?.[id];
   const rec: ReadingRecord = {
     right: (prev?.right ?? 0) + (right ? 1 : 0),
     wrong: (prev?.wrong ?? 0) + (right ? 0 : 1),
     lastRight: right,
-    lastAt: Date.now(),
+    lastAt: now,
   };
-  save({ ...cache, reading: { ...(cache.reading ?? {}), [id]: rec } });
+  save({ ...cache, reading: { ...(cache.reading ?? {}), [id]: rec }, cards: withCard(cache, `r:${id}`, right, now), activity: bump(cache, now) });
+}
+
+/** Takes a question out of the review queue by hand. */
+export function removeCard(key: string): void {
+  fresh();
+  const cards = { ...(cache.cards ?? {}) };
+  delete cards[key];
+  save({ ...cache, cards });
 }
 
 export function recordExam(rec: ExamRecord): void {

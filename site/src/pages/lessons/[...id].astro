@@ -4,7 +4,12 @@ import Base from '../../layouts/Base.astro';
 import LessonFooter from '../../components/LessonFooter.tsx';
 import { levelById } from '../../lib/levels.ts';
 import { planLessons, sortedProblems, sourceLabel } from '../../lib/content.ts';
-import { problemUrl } from '../../lib/url.ts';
+import { problemUrl, url } from '../../lib/url.ts';
+import LessonQuiz from '../../components/LessonQuiz.tsx';
+import type { ClientQuestion } from '../../components/ReadingCard.tsx';
+import { quizFor } from '../../data/quiz/index.ts';
+import { READING_TOPIC } from '../../lib/quiz.ts';
+import { highlight } from '../../lib/highlight.ts';
 
 export async function getStaticPaths() {
   return (await getCollection('lessons')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
@@ -20,6 +25,22 @@ const nextLesson = here >= 0 ? plan[here + 1] : undefined;
 const exerciseEntry = entry.data.exercise ? await getEntry('problems', entry.data.exercise) : undefined;
 // Past problems that list this lesson, newest first.
 const practice = (await sortedProblems()).filter((p) => p.data.kind === 'past' && p.data.lessons.includes(entry.id)).reverse();
+// The quiz at the end of the lesson, and 程式識讀 questions on the same topic.
+const quiz: ClientQuestion[] = await Promise.all(
+  quizFor(entry.id).map(async (q) => ({
+    id: q.id,
+    type: 'quiz',
+    topic: '',
+    prompt: q.prompt,
+    codeHtml: q.code ? await highlight(q.code, 'cpp') : undefined,
+    options: q.options,
+    codeOptions: q.codeOptions,
+    answer: q.answer,
+    explain: q.explain,
+  })),
+);
+const readingTopic = READING_TOPIC[entry.id];
+const readingPractice = readingTopic ? { href: `${url('reading/')}?topic=${encodeURIComponent(readingTopic)}`, topic: readingTopic } : undefined;
 ---
 
 <Base title={entry.data.title} description={entry.data.summary} section="lessons">
@@ -34,6 +55,15 @@ const practice = (await sortedProblems()).filter((p) => p.data.kind === 'past' &
 
   <article class="prose">
     <Content />
+    {
+      quiz.length > 0 && (
+        <section class="lesson-quiz" id="quiz">
+          <h2>小測驗</h2>
+          <p>讀完之後，不看課文回答下面幾題。先想再對答案，比重讀一遍記得更牢。</p>
+          <LessonQuiz client:visible questions={quiz} practice={readingPractice} reviewHref={url('review/')} />
+        </section>
+      )
+    }
   </article>
 
   <LessonFooter

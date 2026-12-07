@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TourBody from '../../partials/cpp-tour.mdx';
+import TourQuiz from '../../components/TourQuiz.tsx';
+import { QUIZ, TOUR } from '../../data/quiz/index.ts';
+import { CURRICULUM } from '../../lib/curriculum.ts';
+import { quizClient } from '../../lib/quizClient.ts';
+import { lessonUrl, url } from '../../lib/url.ts';
+
+const written = new Map((await getCollection('lessons')).map((l) => [l.id, l]));
+const questions = await quizClient(TOUR);
+const lessons = CURRICULUM.filter((c) => c.level === 'A' && written.has(c.id)).map((c) => c.id);
+const lessonOf = Object.fromEntries(
+  TOUR.map((id) => {
+    const lesson = QUIZ.find((q) => q.id === id)!.lesson;
+    return [id, { title: written.get(lesson)?.data.title ?? lesson, href: lessonUrl(lesson) }];
+  }),
+);
+const pass = 8;
+---
+
+<Base title="C++ 語法速覽" description="給會 Python、JavaScript 或 Java 的人：一頁看完 C++ 的寫法和最容易出錯的地方，通過小測驗就從中級開始。" section="lessons">
+  <div class="page-head">
+    <h1>C++ 語法速覽</h1>
+    <p>已經會另一種程式語言？這一頁用大約 40 分鐘補完 C++ 的寫法。讀完通過最後的小測驗，就可以跳過初級的課。</p>
+  </div>
+  <article class="prose">
+    <TourBody />
+    <section class="lesson-quiz" id="quiz">
+      <h2>小測驗</h2>
+      <p>{questions.length} 題，答對 {pass} 題就算通過。題目來自初級各課的小測驗，答錯的題目會放進每日複習。</p>
+      <TourQuiz client:visible questions={questions} pass={pass} lessons={lessons} lessonOf={lessonOf} links={{ home: url(''), review: url('review/') }} />
+    </section>
+  </article>
+</Base>

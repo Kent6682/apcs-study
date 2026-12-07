@@ -1,0 +1,140 @@
+import Playground from '../components/Playground.tsx';
+import ex1 from './cpp-tour/01-skeleton.cpp?raw';
+import ex2 from './cpp-tour/02-types.cpp?raw';
+import ex3 from './cpp-tour/03-division.cpp?raw';
+import ex4 from './cpp-tour/04-io.cpp?raw';
+import ex5 from './cpp-tour/05-control.cpp?raw';
+import ex6 from './cpp-tour/06-vector.cpp?raw';
+import ex7 from './cpp-tour/07-string.cpp?raw';
+import ex8 from './cpp-tour/08-functions.cpp?raw';
+import ex9 from './cpp-tour/09-stl.cpp?raw';
+
+這一頁是給已經會 Python、JavaScript 或 Java 的人。變數、條件、迴圈、函式這些觀念你都會了，要補的只是 C++ 的寫法，和幾個會讓你的程式「看起來對、結果錯」的地方。下面拿 Python 對照，因為台灣的學生最常先學它。
+
+每個範例都可以直接按執行，也可以改了再跑。讀完做最後的小測驗，通過的話，初級的課就會標成「已會」，學習路線從中級開始排。
+
+## 一支完整的程式
+
+<Playground client:visible stdin={"3 4\n"} code={ex1} />
+
+逐行看：
+
+- `#include <bits/stdc++.h>` 一次載入所有標準函式庫。考場的 g++ 可以用，寫題目時就固定這樣寫。
+- `using namespace std;` 讓你可以寫 `cout`，不用寫 `std::cout`。
+- 程式從 `int main()` 開始執行。區塊用大括號 `{ }` 包起來，縮排只是給人看的。
+- 每個敘述以分號 `;` 結尾。忘了分號是最常見的編譯錯誤。
+- `cin >> a >> b` 讀兩個數，`cout << a + b` 印出來。`'\n'` 是換行，`cout` 不會自己換行。
+
+| 想做的事 | Python | C++ |
+| --- | --- | --- |
+| 讀兩個整數 | `a, b = map(int, input().split())` | `cin >> a >> b;` |
+| 印出並換行 | `print(a + b)` | `cout << a + b << '\n';` |
+| 印兩個值，中間空一格 | `print(a, b)` | `cout << a << ' ' << b << '\n';` |
+| 註解 | `# ...` | `// ...` |
+
+## 型態要先宣告
+
+C++ 的變數要先說好放什麼型態，之後不能換：
+
+| 型態 | 放什麼 | 注意 |
+| --- | --- | --- |
+| `int` | 整數，大約正負 21 億（2 × 10⁹） | 超過會溢位，**不會報錯** |
+| `long long` | 整數，大約正負 9 × 10¹⁸ | 總和、乘積、答案可能很大時用它 |
+| `double` | 小數 | 比較兩個小數是否相等要小心誤差 |
+| `char` | 一個字元，用單引號 `'a'` | 其實是一個小整數（ASCII 碼） |
+| `bool` | `true` 或 `false` | 印出來是 1 或 0 |
+| `string` | 字串，用雙引號 `"abc"` | |
+
+Python 的整數沒有上限，C++ 的有。這是從 Python 轉過來最容易丟分的地方：
+
+<Playground client:visible code={ex2} />
+
+第一行印出 1410065408，不是 10000000000。`int` 裝不下，程式不會停下來告訴你，只是默默算錯。看到題目的範圍是 10⁵ 個數加總、10⁹ 乘 10⁹ 之類，就改用 `long long`，或像第三行那樣先乘上 `1LL`。
+
+最後一行也要留意：`7 / 2` 兩邊都是整數，結果就是整數 3，放進 `double` 也救不回來。要小數就讓其中一邊是小數，例如 `7 / 2.0`。
+
+## 除法和餘數
+
+<Playground client:visible code={ex3} />
+
+- 兩個整數相除，C++ 是**往 0 的方向捨去**：`-7 / 2` 是 -3。Python 的 `//` 是往下取，得到 -4。
+- 餘數的正負號跟著被除數：`-7 % 2` 是 -1，Python 是 1。
+- 想要 0 到 m−1 之間的餘數（例如方向、時鐘、環狀的位置），寫成 `(x % m + m) % m`。
+
+## 輸入和輸出
+
+<Playground client:visible stdin={"3\n10 20\n30\nhello world\n"} code={ex4} />
+
+- `cin >>` 會跳過空白和換行，一次讀一個數或一個詞。題目的數字分成幾行都沒關係，照順序讀就好。
+- 讀一整行（包含空白）用 `getline(cin, s)`。如果前面用過 `cin >>`，那一行剩下的換行還沒讀掉，要先 `cin.ignore()`。
+- 不知道有幾筆資料時，用 `while (cin >> x)` 讀到沒有資料為止。
+- 印小數到第幾位：`cout << fixed << setprecision(2) << x;`。
+- 開頭那兩行 `ios::sync_with_stdio(false); cin.tie(nullptr);` 讓 `cin`、`cout` 變快，輸入有幾十萬個數時差很多。加了之後就不要再混用 `scanf`、`printf`。換行用 `'\n'`，不要用 `endl`，`endl` 每次都會清空緩衝區，比較慢。
+
+## 條件和迴圈
+
+<Playground client:visible code={ex5} />
+
+| Python | C++ |
+| --- | --- |
+| `for i in range(n):` | `for (int i = 0; i < n; i++) { ... }` |
+| `for i in range(1, n + 1):` | `for (int i = 1; i <= n; i++) { ... }` |
+| `while x > 0:` | `while (x > 0) { ... }` |
+| `if a and b:` / `or` / `not` | `if (a && b)` / `\|\|` / `!` |
+| `elif` | `else if` |
+
+兩個陷阱，編譯器都不會擋：
+
+- `1 < x < 10` 在 C++ 不是「x 在 1 和 10 之間」。它先算 `1 < x` 得到 0 或 1，再拿來和 10 比，永遠成立。所以上面的範例 x 是 50 也印出了 B。要寫成 `1 < x && x < 10`。
+- `if (x = 5)` 是把 5 放進 x，不是比較。比較要用兩個等號 `==`。
+
+## 陣列：vector
+
+C++ 最常用的「清單」是 `vector`。宣告時說好裡面放什麼型態：
+
+<Playground client:visible code={ex6} />
+
+- `vector<int> v(n);` 建一個長度 n、全部是 0 的陣列；`v.push_back(x)` 加在最後面，像 Python 的 `append`。
+- `v.size()` 是長度，`sort(v.begin(), v.end())` 由小到大排序。
+- 二維陣列寫成 `vector<vector<int>> g(R, vector<int>(C, 0));`。
+- **超出範圍不會報錯。** Python 的 `v[10]` 會丟出 IndexError，C++ 會讀到記憶體裡別的東西，結果可能對也可能錯，甚至直接當掉。迴圈的邊界要自己顧好。
+
+## 字串和字元
+
+<Playground client:visible code={ex7} />
+
+- `s[i]` 是一個 `char`，單引號。`"a"` 是字串，`'a'` 是字元，兩個不一樣。
+- 字元可以做加減：`c - 'a'` 是第幾個字母，`c - '0'` 把 `'7'` 變成 7。
+- `s.substr(位置, 長度)` 的第二個數字是**長度**，不是結束的位置。Python 的 `s[4:6]` 在 C++ 是 `s.substr(4, 2)`。
+- C++ 的字串可以直接改：`s[0] = 'A';`。
+
+## 函式和參考
+
+<Playground client:visible code={ex8} />
+
+- 函式要寫回傳型態，沒有回傳值的寫 `void`。
+- 參數預設是**複本**，函式裡改了不影響外面。要改外面的變數，參數加上 `&`。
+- 這和 Python 相反。Python 把 list 傳進函式，函式裡改了外面也會變；C++ 傳 `vector` 預設會整個複製一份，又慢又改不到外面。只是要讀的大陣列，寫成 `const vector<int>& v`。
+- 函式要寫在 `main` 的上面，或先在上面宣告。
+
+## 常用的工具
+
+<Playground client:visible code={ex9} />
+
+| 想做的事 | Python | C++ |
+| --- | --- | --- |
+| 最大、最小、絕對值 | `max`、`min`、`abs` | `max(a, b)`、`min({a, b, c})`、`abs(x)` |
+| 字典 | `dict` | `map<K, V>`（key 由小到大）或 `unordered_map` |
+| 集合 | `set` | `set<T>`（由小到大）或 `unordered_set` |
+| 兩個值綁在一起 | `(a, b)` | `pair<int, int> p = {a, b};`，用 `p.first`、`p.second` |
+| 反轉 | `v.reverse()` | `reverse(v.begin(), v.end());` |
+
+這些會在中級以後的課慢慢用到。考場上可以查的寫法整理在 [C++ 速查表](../cheatsheet/)。
+
+## 從其他語言轉過來，要記住的五件事
+
+1. `int` 會溢位而且不報錯，答案可能很大就用 `long long`。
+2. 整數相除會捨去小數，負數往 0 的方向捨去，餘數可能是負的。
+3. 陣列和字串超出範圍不會報錯。
+4. 參數預設是複本，要改外面的變數加 `&`。
+5. 每個敘述結尾要有分號，比較用 `==`，範圍判斷用 `&&` 連起來。

@@ -31,10 +31,13 @@ function Practice({ questions, typeNames, topics }: { questions: ClientQuestion[
   // The question being explained stays on screen even if answering it takes it out of the filtered list.
   const [shown, setShown] = useState<{ id: string; at: number } | null>(null);
 
-  // The progress page links here with ?type=... to practise one kind of question.
+  // The progress page links here with ?type=..., a lesson with ?topic=..., to practise one kind of question.
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('type');
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get('type');
     if (t && typeNames[t]) setType(t);
+    const tp = params.get('topic');
+    if (tp && topics.includes(tp)) setTopic(tp);
   }, []);
 
   const todo = (id: string) => !reading[id] || !reading[id].lastRight;

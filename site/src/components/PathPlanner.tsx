@@ -1,6 +1,7 @@
 import { DEFAULT_PROFILE, GRADES, LEVELS, STARTS, gradeBefore, levelsFor } from '../lib/levels.ts';
 import type { Grade, LevelId, Profile, StartId } from '../lib/levels.ts';
 import { setProfile, useProgress } from '../lib/progress.ts';
+import StudyPlan from './StudyPlan.tsx';
 
 export interface PlanLesson {
   id: string;
@@ -23,11 +24,13 @@ interface Props {
   problems: PlanProblem[];
   /** Where the mistake notebook is, for the "due for a redo" reminder. */
   notebookHref: string;
+  /** 每日複習, the C++ quick tour, the placement test, and what the study plan points to. */
+  links: { review: string; tour: string; placement: string; exam: string; readingExam: string; strategy: string };
 }
 
 const pct = (grade: number) => `${(grade - 1) * 25}%`;
 
-export default function PathPlanner({ lessons, problems, notebookHref }: Props) {
+export default function PathPlanner({ lessons, problems, notebookHref, links }: Props) {
   const progress = useProgress();
   const profile: Profile = progress.profile ?? DEFAULT_PROFILE;
   const chosen = progress.profile !== undefined;
@@ -43,6 +46,7 @@ export default function PathPlanner({ lessons, problems, notebookHref }: Props) 
   const next = nextLesson ? { href: nextLesson.href!, label: `讀「${nextLesson.title}」` } : nextProblem ? { href: nextProblem.href, label: `做「${nextProblem.title}」` } : null;
   const now = Date.now();
   const due = Object.values(progress.reviews ?? {}).filter((r) => r.due <= now).length;
+  const dueCards = Object.values(progress.cards ?? {}).filter((c) => c.due <= now).length;
 
   return (
     <div className="planner">
@@ -99,17 +103,36 @@ export default function PathPlanner({ lessons, problems, notebookHref }: Props) 
         <p className="ruler-caption">尺上的數字是級分。每通過一個題本（300 分拿到 150 分以上），就往右前進一格。</p>
       </div>
 
+      <StudyPlan lessons={lessons} problems={problems} path={path.map((l) => l.id)} links={{ ...links, notebook: notebookHref }} />
+
       <section className="route" aria-label="你的學習路線">
         <div className="route-head">
           <h2>{chosen ? '你的路線' : '路線預覽'}</h2>
           <p>
             {start.note}
+            {profile.start === 'other' && (
+              <>
+                {' '}
+                先讀<a href={links.tour}>C++ 語法速覽</a>，通過最後的小測驗，初級的課就會標成已會。
+              </>
+            )}
+            {profile.start === 'cpp' && (
+              <>
+                {' '}
+                不確定從哪裡開始，可以先做<a href={links.placement}>分級測驗</a>。
+              </>
+            )}
             {!chosen && ' 上面兩個選項可以隨時改，選好之後這裡會記住。'}
           </p>
           {next && (
             <a className="btn btn-primary" href={next.href}>
               下一步：{next.label}
             </a>
+          )}
+          {dueCards > 0 && (
+            <p className="notice">
+              今天有 {dueCards} 題選擇題要複習，<a href={links.review}>去複習</a>。
+            </p>
           )}
           {due > 0 && (
             <p className="notice">
@@ -140,11 +163,12 @@ export default function PathPlanner({ lessons, problems, notebookHref }: Props) 
                   </h4>
                   <ol className="route-list">
                     {ls.map((l) => {
-                      const done = !!progress.lessons[l.id];
+                      const rec = progress.lessons[l.id];
+                      const done = !!rec;
                       return (
                         <li key={l.id} className={done ? 'is-done' : l.href ? '' : 'is-planned'}>
                           {l.href ? <a href={l.href}>{l.title}</a> : <span>{l.title}</span>}
-                          <small>{done ? '已讀完' : l.href ? `約 ${l.minutes} 分鐘` : '尚未上線'}</small>
+                          <small>{rec?.known ? '已會' : done ? '已讀完' : l.href ? `約 ${l.minutes} 分鐘` : '尚未上線'}</small>
                         </li>
                       );
                     })}

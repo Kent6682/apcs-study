@@ -17,5 +17,5 @@ const problems = await planProblems();
     </p>
   </div>
 
-  <PathPlanner client:load lessons={lessons} problems={problems} notebookHref={url('progress/#r-notebook')} />
+  <PathPlanner client:load lessons={lessons} problems={problems} notebookHref={url('progress/#r-notebook')} links={{ review: url('review/'), tour: url('cpp-tour/'), placement: url('placement/'), exam: url('exam/'), readingExam: url('reading/exam/'), strategy: url('strategy/') }} />
 </Base>

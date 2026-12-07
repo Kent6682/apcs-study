@@ -1,0 +1,126 @@
+---
+layout: ../layouts/Article.astro
+title: 名詞中英對照
+lead: 網路上很多好的教學和題解是英文的。查資料時，用英文名稱加上「C++」或「tutorial」搜尋，常常比中文更容易找到。點中文名稱可以回到教這個觀念的那一課。
+section: lessons
+---
+
+## 基礎
+
+| 中文 | English | 意思 |
+| --- | --- | --- |
+| [輸入、輸出](../lessons/a/01-hello/) | input / output（I/O） | 讀進資料、印出結果 |
+| [變數](../lessons/a/02-variables/) | variable | 有名字的盒子，放一個值 |
+| [型態](../lessons/a/02-variables/) | data type | int、long long、double、char 這些 |
+| [指定](../lessons/a/02-variables/) | assignment | 用 `=` 把值放進變數 |
+| [條件判斷](../lessons/a/03-if/) | conditional statement | if、else if、else |
+| [迴圈](../lessons/a/04-loops/) | loop | while、for，重複做同一件事 |
+| [巢狀迴圈](../lessons/a/05-nested-loops/) | nested loop | 迴圈裡面還有迴圈 |
+| [整數除法](../lessons/a/06-integer-traps/) | integer division | 整數相除，小數直接丟掉 |
+| [取餘數](../lessons/a/06-integer-traps/) | modulo（mod） | `%`，除完剩下的數 |
+| [溢位](../lessons/a/06-integer-traps/) | overflow | 結果超過型態能放的範圍 |
+| [布林值](../lessons/a/07-bitwise/) | boolean（bool） | true 或 false |
+| [短路求值](../lessons/a/07-bitwise/) | short-circuit evaluation | `&&`、`\|\|` 結果確定後就不算右邊 |
+| [位元運算](../lessons/a/07-bitwise/) | bitwise operation | `& \| ^ ~ << >>`，一位一位運算 |
+
+## 陣列與字串
+
+| 中文 | English | 意思 |
+| --- | --- | --- |
+| [陣列](../lessons/b/01-arrays/) | array | 一排有編號的盒子 |
+| [索引](../lessons/b/01-arrays/) | index | 第幾格，從 0 開始 |
+| [越界](../lessons/b/01-arrays/) | out of bounds | 存取了陣列範圍外的位置 |
+| [計數陣列](../lessons/b/01-arrays/) | counting array（frequency array） | 用索引代表值，記錄出現次數 |
+| [二維陣列](../lessons/b/02-2d-arrays/) | 2D array / matrix | 表格，`g[r][c]` |
+| [方向陣列](../lessons/b/02-2d-arrays/) | direction array | `dr`、`dc`，上下左右的位移 |
+| [字元](../lessons/b/03-chars/) | character（char） | 一個字母、數字或符號 |
+| [ASCII](../lessons/b/03-chars/) | ASCII | 字元和整數的對照表 |
+| [字串](../lessons/b/04-strings/) | string | 一串字元 |
+| [子字串](../lessons/b/04-strings/) | substring | 字串裡連續的一段 |
+| [字典順序](../lessons/b/04-strings/) | lexicographical order | 字串比大小的方式 |
+| [vector](../lessons/b/05-vector/) | vector（dynamic array） | 長度會變的陣列 |
+| [模擬](../lessons/b/06-simulation/) | simulation | 照規則一步一步做 |
+| [排序](../lessons/b/07-sort/) | sorting | 由小到大或由大到小排好 |
+| [比較函式](../lessons/b/07-sort/) | comparator | 自訂「誰排前面」的規則 |
+
+## 函式與遞迴
+
+| 中文 | English | 意思 |
+| --- | --- | --- |
+| [函式](../lessons/c/01-functions/) | function | 包成一個名字的一段程式 |
+| [參數](../lessons/c/01-functions/) | parameter / argument | 呼叫函式時傳進去的值 |
+| [回傳值](../lessons/c/01-functions/) | return value | 函式算完帶回來的值 |
+| [傳值、傳參考](../lessons/c/01-functions/) | pass by value / pass by reference | 複製一份，或直接用本人（`&`） |
+| [全域、區域變數](../lessons/c/01-functions/) | global / local variable | 所有函式都看得到，或只在大括號裡有效 |
+| [遞迴](../lessons/c/02-recursion/) | recursion | 函式呼叫自己 |
+| [終止條件](../lessons/c/02-recursion/) | base case | 不用再拆、直接知道答案的情況 |
+| [記憶化](../lessons/c/02-recursion/) | memoization | 算過的答案記下來，不再重算 |
+| [回溯](../lessons/c/02-recursion/) | backtracking | 選擇、往下、還原，列出所有可能 |
+
+## 資料結構
+
+| 中文 | English | 意思 |
+| --- | --- | --- |
+| [堆疊](../lessons/c/03-stack/) | stack | 後進先出 |
+| [單調堆疊](../lessons/c/03-stack/) | monotonic stack | 裡面的數保持遞增或遞減的堆疊 |
+| [佇列](../lessons/c/04-queue-bfs/) | queue | 先進先出 |
+| [二元樹](../lessons/c/09-binary-tree/) | binary tree | 每個節點最多兩個子節點 |
+| [根、葉子](../lessons/c/09-binary-tree/) | root / leaf | 最上面的節點、沒有子節點的節點 |
+| [前序、中序、後序走訪](../lessons/c/09-binary-tree/) | preorder / inorder / postorder traversal | 自己和左右子樹誰先 |
+| [層序走訪](../lessons/c/09-binary-tree/) | level-order traversal | 一層一層由左到右 |
+| [樹](../lessons/d/06-trees/) | tree | n 個點、n − 1 條邊、沒有環 |
+| [圖](../lessons/d/07-graphs/) | graph | 點和邊組成的結構 |
+| [點、邊](../lessons/d/07-graphs/) | vertex（node）/ edge | 圖的組成 |
+| [有向圖、無向圖](../lessons/d/07-graphs/) | directed / undirected graph | 邊有沒有方向 |
+| [權重](../lessons/d/07-graphs/) | weight | 邊的長度或代價 |
+| [鄰接串列](../lessons/d/07-graphs/) | adjacency list | 每個點記錄它連到哪些點 |
+| [優先佇列](../lessons/d/09-dsu-heap/) | priority queue / heap | 隨時取出最大（或最小）的 |
+| [並查集](../lessons/d/09-dsu-heap/) | disjoint set union（DSU）/ union-find | 記錄誰和誰同一組 |
+
+## 演算法
+
+| 中文 | English | 意思 |
+| --- | --- | --- |
+| [枚舉](../lessons/c/07-enumeration/) | brute force / exhaustive search | 把所有可能都試一次 |
+| [位元遮罩](../lessons/c/07-enumeration/) | bitmask | 用整數的每一位表示選不選 |
+| [剪枝](../lessons/c/07-enumeration/) | pruning | 確定不行的就不要再往下試 |
+| [二分搜](../lessons/c/08-binary-search/) | binary search | 每次砍掉一半 |
+| [對答案二分搜](../lessons/c/08-binary-search/) | binary search on the answer | 檢查「這個答案行不行」再二分 |
+| [廣度優先搜尋](../lessons/c/04-queue-bfs/) | breadth-first search（BFS） | 一層一層往外走 |
+| [深度優先搜尋](../lessons/c/06-dfs/) | depth-first search（DFS） | 一路走到底再回頭 |
+| [連通區塊](../lessons/c/06-dfs/) | connected component | 連在一起的一群點或格子 |
+| [填色](../lessons/c/06-dfs/) | flood fill | 從一格開始把相連的全部標記 |
+| [時間複雜度](../lessons/d/01-complexity/) | time complexity（Big-O） | 運算次數隨 n 長大的速度 |
+| [貪心](../lessons/d/02-greedy/) | greedy algorithm | 每一步選眼前最好的 |
+| [交換論證](../lessons/d/02-greedy/) | exchange argument | 證明貪心正確的方法 |
+| [前綴和](../lessons/d/03-prefix-sum/) | prefix sum | 前 i 個數的總和 |
+| [差分](../lessons/d/03-prefix-sum/) | difference array | 區間加值只改頭尾 |
+| [動態規劃](../lessons/d/04-dp-intro/) | dynamic programming（DP） | 小問題的答案記在表格裡組合出大問題 |
+| [狀態、轉移](../lessons/d/04-dp-intro/) | state / transition | `dp[i]` 代表什麼、怎麼由小的算出來 |
+| [背包問題](../lessons/d/05-dp-classic/) | knapsack problem | 容量有限，價值最大 |
+| [最長遞增子序列](../lessons/d/05-dp-classic/) | longest increasing subsequence（LIS） | 挑出最長的遞增序列 |
+| [樹上 DP](../lessons/d/06-trees/) | tree DP | 由子樹的答案算出自己的答案 |
+| [直徑](../lessons/d/06-trees/) | diameter | 樹上最遠的兩點距離 |
+| [最短路徑](../lessons/d/07-graphs/) | shortest path | 兩點之間最短的路 |
+| [Dijkstra 演算法](../lessons/d/07-graphs/) | Dijkstra's algorithm | 邊有長度時的最短路徑 |
+| [拓撲排序](../lessons/d/07-graphs/) | topological sort | 有先後關係的排序 |
+| [分治](../lessons/d/08-divide-conquer/) | divide and conquer | 切小、解決、合併 |
+| [合併排序](../lessons/d/08-divide-conquer/) | merge sort | 切兩半排好再合併 |
+| [逆序數對](../lessons/d/08-divide-conquer/) | inversion | 前面比後面大的一對 |
+| [快速冪](../lessons/d/08-divide-conquer/) | fast exponentiation / binary exponentiation | 次方每次減半 |
+| [最小生成樹](../lessons/d/09-dsu-heap/) | minimum spanning tree（MST） | 連通所有點的最便宜邊集合 |
+
+## 解題與評分
+
+| 中文 | English | 意思 |
+| --- | --- | --- |
+| 測資 | test data / test case | 用來評分的輸入和答案 |
+| [子題](../strategy/) | subtask | 測資分組，各有分數 |
+| [暴力解](../strategy/) | brute force solution | 最直接、不求快的寫法 |
+| [邊界情況](../strategy/) | edge case / corner case | 最小、最大、特殊的輸入 |
+| [對拍](../stress/) | stress testing | 用隨機測資比對兩份程式 |
+| 編譯錯誤 | compile error（CE） | 程式編譯不過 |
+| 答案錯誤 | wrong answer（WA） | 輸出和正確答案不一樣 |
+| 超過時間 | time limit exceeded（TLE） | 跑太久 |
+| 執行錯誤 | runtime error（RE） | 程式執行到一半當掉 |
+| 通過 | accepted（AC） | 這筆測資答對了 |

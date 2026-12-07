@@ -5,7 +5,7 @@ import { url } from '../lib/url.ts';
 interface Props {
   title: string;
   description?: string;
-  section?: 'home' | 'lessons' | 'problems' | 'exam' | 'reading' | 'progress' | 'search';
+  section?: 'home' | 'lessons' | 'problems' | 'exam' | 'reading' | 'review' | 'progress' | 'search';
 }
 
 const { title, description = '準備 APCS 的 C++ 教學與歷屆試題，寫完直接在網頁上評分。', section } = Astro.props;
@@ -16,6 +16,7 @@ const nav = [
   { id: 'problems', label: '題庫', href: url('problems/') },
   { id: 'reading', label: '程式識讀', href: url('reading/') },
   { id: 'exam', label: '模擬考', href: url('exam/') },
+  { id: 'review', label: '每日複習', href: url('review/') },
   { id: 'progress', label: '我的進度', href: url('progress/') },
   { id: 'search', label: '搜尋', href: url('search/') },
 ];
@@ -73,8 +74,13 @@ const nav = [
       <div class="wrap">
         <p class="foot-links">
           <a href={url('exam-info/')}>考試資訊</a>
+          <a href={url('strategy/')}>考場策略</a>
+          <a href={url('placement/')}>分級測驗</a>
+          <a href={url('cpp-tour/')}>C++ 語法速覽</a>
           <a href={url('cheatsheet/')}>C++ 速查表</a>
           <a href={url('reading/c/')}>讀懂 C 語法</a>
+          <a href={url('stress/')}>對拍練習</a>
+          <a href={url('glossary/')}>名詞對照表</a>
           <a href={url('progress/')}>我的進度與進度檔</a>
         </p>
         <p>這是個人的學習網站，不是 APCS 官方網站。考試資訊以 <a href="https://apcs.csie.ntnu.edu.tw/">APCS 官方網站</a> 為準。</p>

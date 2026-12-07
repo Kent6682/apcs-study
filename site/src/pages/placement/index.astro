@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PlacementTest from '../../components/PlacementTest.tsx';
+import type { PlacementLevel } from '../../components/PlacementTest.tsx';
+import { PLACEMENT } from '../../data/quiz/index.ts';
+import { CURRICULUM } from '../../lib/curriculum.ts';
+import { LEVELS } from '../../lib/levels.ts';
+import { quizClient } from '../../lib/quizClient.ts';
+import { lessonUrl, url } from '../../lib/url.ts';
+
+const written = new Map((await getCollection('lessons')).map((l) => [l.id, l]));
+const levels: PlacementLevel[] = await Promise.all(
+  LEVELS.map(async (l) => ({
+    id: l.id,
+    booklet: l.booklet,
+    focus: l.focus,
+    questions: await quizClient(PLACEMENT[l.id]),
+    lessons: CURRICULUM.filter((c) => c.level === l.id && written.has(c.id)).map((c) => ({ id: c.id, title: written.get(c.id)!.data.title, href: lessonUrl(c.id) })),
+  })),
+);
+---
+
+<Base title="分級測驗" description="16 題選擇題，找出該從初級、中級、中高級還是高級開始讀。" section="home">
+  <div class="page-head">
+    <h1>分級測驗</h1>
+    <p>已經學過一些 C++，不確定該從哪一級讀起？這份測驗從初級開始，一級一級往上，停在第一個沒通過的地方。通過的那幾級，可以把課標成「已會」，學習路線就會從你該開始的地方排起。</p>
+  </div>
+  <PlacementTest client:only="react" levels={levels} links={{ home: url(''), exam: url('exam/') }} />
+</Base>

@@ -3,6 +3,7 @@ import { GRADE_MEANING, LEVELS, readingGrade } from '../lib/levels.ts';
 import type { LevelId } from '../lib/levels.ts';
 import { FIRST_REDO_DAYS, SECOND_REDO_DAYS, clearCode, exportAll, importAll, removeReview, useProgress } from '../lib/progress.ts';
 import type { ExamRecord, ReviewItem } from '../lib/progress.ts';
+import ActivityCalendar from './ActivityCalendar.tsx';
 
 export interface ReportLesson {
   id: string;
@@ -33,7 +34,7 @@ interface Props {
   typeNames: Record<string, string>;
   /** Topic -> the lesson that teaches it. */
   topicLessons: Record<string, { title: string; href: string }>;
-  links: { home: string; exam: string; reading: string; readingExam: string; problems: string };
+  links: { home: string; exam: string; reading: string; readingExam: string; problems: string; review: string };
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -218,6 +219,8 @@ export default function ProgressReport({ lessons, problems, questions, typeNames
             )}
           </div>
         </div>
+        <h3>每天的練習</h3>
+        <ActivityCalendar activity={progress.activity ?? {}} />
       </section>
 
       <section aria-labelledby="r-levels">
@@ -341,6 +344,7 @@ export default function ProgressReport({ lessons, problems, questions, typeNames
         <p className="report-note">
           送出後沒拿到滿分，或是還沒解出來就打開了題解的題目，會自動放進這裡。{FIRST_REDO_DAYS} 天後提醒你從頭重寫一次；
           {`重寫拿到滿分，${SECOND_REDO_DAYS} 天後再寫最後一次，就會從錯題本移除。`}
+          答錯的程式識讀題和課後小測驗，在<a href={links.review}>每日複習</a>。
         </p>
         {notebook.length === 0 ? (
           <p className="report-note">目前是空的。</p>
